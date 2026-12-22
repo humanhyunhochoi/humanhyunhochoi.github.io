@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Sol LeWitt Instruction Experimentation</title>
+<meta property="og:title" content="Sol LeWitt Instruction Experimentation">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://humanhyunhochoi.github.io/previews/sol-lewitt-instruction-experimentation.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;400;600&display=swap">
+<style>
+:root{--wall:#e9eae7;--ink:#1b1c1e;--soft:#5d6063;--rule:#1b1c1e2e;--wash:#1b1c1e10;--on:#1b1c1e;--dim:#5d6063;--pick:#1b1c1e14;--hot:#c8193c;color-scheme:light}
+:root[data-wall=black]{--wall:#17181a;--ink:#f0f0ec;--soft:#a6a8ac;--rule:#f0f0ec3a;--wash:#f0f0ec14;--on:#f2f2ef;--dim:#a9abb0;--pick:#ffffff1c;--hot:#ff6a80;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 11.2px/1.35 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;transition:background .4s,color .4s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}
+#left{padding:12px 12px 12px 28px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#pens{display:flex;justify-content:center;align-items:center;gap:2px;overflow-x:auto;font-size:10.5px}
+#pens button{flex:none;min-height:32px;padding:0 11px}
+#pens button:hover{background:var(--wash)}
+#pens [aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+#pens .ink{width:26px;padding:0;display:grid;place-items:center}
+#pens .ink::before{content:"";width:14px;height:14px;background:var(--c);outline:1px solid var(--rule)}
+#hold{display:grid;place-items:center;container-type:size}
+#paper{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#cv.grab{cursor:grab}#cv.drag{cursor:grabbing}
+#right{padding:28px 32px 28px 20px;overflow-y:auto}
+h1{font-size:18px;line-height:1.1;font-weight:600;letter-spacing:-.01em;margin:0 0 14px;white-space:nowrap}
+h2{margin:0}
+#name{display:block;width:100%;margin:0 0 0 -4px;padding:2px 4px;font:600 13px/1.3 "Gothic A1","Apple SD Gothic Neo",sans-serif;color:inherit;background:none;border:0;border-radius:0;text-overflow:ellipsis}
+#name:hover{background:var(--wash)}#name:focus{background:var(--wash);outline:1px solid var(--ink)}
+.meta{margin:4px 0 0;color:var(--soft);font-size:9.8px}.meta a{color:inherit}
+.en{margin:6px 0 0;font-weight:300;font-size:11.2px}
+.note{margin:4px 0 0;font-size:9.8px;color:var(--soft)}
+#state{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:9px 0 0;font-size:9.8px;min-height:28px;border-top:1px solid var(--rule);color:var(--soft)}
+#state button{min-height:32px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.s{position:relative;padding:5px 0;border-bottom:1px solid var(--rule);font-weight:300;font-size:13.3px;line-height:1.35}
+.s.long{font-size:11.5px;line-height:1.35}
+.s p{margin:0}
+.w{display:inline;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-align:left;border-bottom:1px solid var(--ink);transition:background .15s}
+.w:hover,.w[aria-expanded=true]{background:var(--ink);color:var(--wall)}
+.w[data-ink]{border-bottom:2px solid var(--c)}
+.s.lost p{opacity:.5}.lostmsg{font-size:9.8px;color:var(--hot);font-weight:400}
+.w.new{animation:new 1.4s}@keyframes new{0%,40%{background:var(--hot);color:#fff}}
+#list.en{font-size:13.3px}.en .v{display:block;padding-left:calc(var(--x)*46%);transition:padding .3s}
+.code .s{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.2px;font-weight:400;padding:1px 0;border:0;line-height:1.5;padding-left:2.4em;text-indent:-2.4em}
+.code .s .tray,.code .s .lostmsg{text-indent:0;font-family:"Gothic A1",sans-serif}
+.code .opt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#codebox{border-top:1px solid var(--rule);margin-top:14px;padding-top:14px}
+#codebox label{display:block;margin:14px 0 6px;font-size:9.8px;color:var(--soft)}
+#codebox button{min-height:32px;padding:0 14px;background:var(--wash)}#codebox .fill{background:var(--ink);color:var(--wall)}
+#code{display:block;width:100%;padding:10px;margin-bottom:8px;font:11.2px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:inherit;background:none;border:1px solid var(--ink);border-radius:0;resize:vertical}
+#codemsg{margin-left:12px;font-size:9.8px;color:var(--soft)}
+.tray{padding:7px 0 2px;font-size:10.5px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:440px;margin-bottom:8px}
+.opt{min-height:32px;padding:4px 13px;background:var(--wash);line-height:1.3}
+.nine .opt{padding:4px 8px;font-size:9.8px}
+.opt:hover{background:var(--ink);color:var(--wall)}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.opt i{display:inline-block;width:18px;height:5px;background:var(--c);margin-right:8px;vertical-align:middle}
+.acts{display:flex;gap:18px;font-size:9.8px;color:var(--soft)}.acts button{min-height:32px;text-decoration:underline;text-underline-offset:4px}
+#tools{grid-column:1/-1;display:flex;align-items:center;gap:2px;padding:8px 24px;overflow-x:auto;border-top:1px solid var(--rule);font-size:9.8px}
+#tools button{flex:none;min-height:32px;padding:0 10px;white-space:nowrap}
+#tools button:hover:not(:disabled){background:var(--wash)}
+#tools .go{background:var(--ink);color:var(--wall)}#tools .go:hover{background:var(--hot);color:#fff}
+#tools [aria-pressed=true]{box-shadow:inset 0 -3px var(--ink)}
+#tools span{flex:none;color:var(--soft);font-size:9.8px;margin-left:6px}
+.gap{flex:none;width:1px;height:24px;background:var(--rule);margin:0 5px}
+#works{grid-column:1/-1;border-top:1px solid var(--rule);color:var(--on);display:flex;gap:4px;overflow-x:auto;padding:12px 24px calc(12px + env(safe-area-inset-bottom,0px));scroll-snap-type:x proximity;scroll-padding-inline:112px 24px}
+#works p{flex:none;width:88px;margin:4px 8px 0 4px;font-size:9.1px;line-height:1.4;color:var(--dim)}
+.work{display:flex;flex-direction:column;justify-content:flex-start;flex:none;width:92px;padding:6px;text-align:left;font-size:9.1px;line-height:1.3;color:var(--dim);scroll-snap-align:start}
+.work canvas{display:block;width:80px;height:80px;margin-bottom:6px}
+.work:hover{color:var(--on)}.work[aria-current=true]{background:var(--pick);color:var(--on)}
+@media(max-width:820px){
+ html,body{height:auto}
+ #app{height:auto;display:block;padding-bottom:0}
+ #left{display:block;position:sticky;top:0;z-index:2;background:var(--wall);padding:10px 16px 6px;transition:background .4s}
+ #hold{container-type:normal}#paper{width:min(100%,48vh)}#pens{justify-content:safe center}#pens button{padding:0 9px}#pens .ink{width:30px}
+ #works{padding-inline:12px}#tools{padding-inline:12px}#right{padding:18px 16px 60px;overflow:visible}
+ #app{display:flex;flex-direction:column}#works{order:-1}#right{order:3}#tools{order:2}
+}
+@media(pointer:coarse){button,.opt,#pens button,#tools button,#state button,.acts button,#codebox button{min-height:44px}#code{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<main id="app">
+ <section id="left" aria-label="그림"><div id="pens" role="group" aria-label="그릴 도형과 색"></div><div id="hold"><div id="paper"><canvas id="cv" aria-label="지시문대로 그린 그림. 점이나 선을 끌면 문장이 바뀝니다."></canvas></div></div></section>
+ <section id="right">
+  <h1 lang="en">Sol LeWitt Instruction Experimentation</h1>
+  <div id="head"></div>
+  <div id="state"></div>
+  <div id="list" aria-live="off"></div>
+  <div id="codebox" hidden>
+   <button class="fill" id="bCode">코드 복사</button>
+   <label for="code">이 코드에 그림이 모두 담겨 있어요. 받은 코드를 여기에 붙여넣으면 똑같은 그림이 그려져요.</label>
+   <textarea id="code" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+   <button id="bRead">이 코드로 그리기</button><span id="codemsg" role="status"></span>
+  </div>
+  <p class="note" id="hint">밑줄 친 단어를 누르면 다른 말로 바꿀 수 있고, 그림 속 점이나 선을 끌면 문장이 바뀌어요. 선, 원, 삼각형, 사각형, 곡선을 골라 끌면 새 도형과 새 문장이 생겨요.</p>
+ </section>
+ <nav id="tools" aria-label="도구">
+  <button class="go" id="bVary">한 단어 바꿔보기</button><button id="bMany">많이 바꿔보기</button>
+  <i class="gap"></i><button id="bUndo">되돌리기</button><button id="bRedo">다시 하기</button><button id="bPlay">과정 재생</button>
+  <i class="gap"></i><button id="bText" aria-pressed="false">연필 글씨</button><button id="bWall" aria-pressed="false">검은 벽</button>
+  <span id="dl">문장</span><button data-d="short">짧게</button><button data-d="long">길게</button><button data-d="en">English</button><button data-d="code">코드</button>
+  <i class="gap"></i><button id="bCopy">지시문 복사</button><button id="bP5" title="editor.p5js.org에 붙여넣으면 같은 그림이 그려지고, 끌어서 고칠 수 있어요">p5.js 복사</button><button id="bSave" hidden>PNG 저장</button>
+ </nav>
+ <nav id="works" aria-label="작품 고르기"></nav>
+</main>
+<script>
+/* 솔르윗 지시문 문법: 점, 도형, 교차점을 문장과 좌표로 바꾸는 공용 모듈.
+   화면에 의존하지 않는다. 브라우저에서는 window.LeWitt, Node에서는 require로 쓴다.
+   좌표는 정사각형 안의 0..1, y는 아래로 커진다. 자세한 설명은 GRAMMAR.md. */
+(function (root) {
+  'use strict';
+
+  const BASE = {
+    C: [.5, .5, '정사각형의 중심', 'the center of the square'],
+    TL: [0, 0, '좌측 상단 꼭짓점', 'the upper left corner'],
+    TR: [1, 0, '우측 상단 꼭짓점', 'the upper right corner'],
+    BL: [0, 1, '좌측 하단 꼭짓점', 'the lower left corner'],
+    BR: [1, 1, '우측 하단 꼭짓점', 'the lower right corner'],
+    T: [.5, 0, '상단 변의 중점', 'the midpoint of the top side'],
+    R: [1, .5, '우측 변의 중점', 'the midpoint of the right side'],
+    B: [.5, 1, '하단 변의 중점', 'the midpoint of the bottom side'],
+    L: [0, .5, '좌측 변의 중점', 'the midpoint of the left side'],
+  };
+  const COLORS = {
+    black: ['검은', 'black'], white: ['흰', 'white'], pencil: ['연필', 'pencil'], red: ['빨간', 'red'], yellow: ['노란', 'yellow'], blue: ['파란', 'blue'],
+  };
+  const FILLS = {
+    none: ['', ''],
+    v: ['수직선으로 채운', 'filled with vertical lines'],
+    h: ['수평선으로 채운', 'filled with horizontal lines'],
+    up: ['오른쪽 위로 향하는 대각선으로 채운', 'filled with diagonal lines rising to the right'],
+    down: ['오른쪽 아래로 향하는 대각선으로 채운', 'filled with diagonal lines falling to the right'],
+  };
+  const EPS = 1e-6, SAME = .004;
+  // 확장 자리: explore.js가 새 도형과 새 점의 종류를 여기에 등록한다. 기존 t의 뜻은 그대로다.
+  const FIG = {}, POINT = {};
+
+  // ---------- 점 ----------
+  const base = key => ({ t: 'base', key });
+  const mid = (a, b) => ({ t: 'mid', a, b });
+  const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  const byId = (score, id) => score.find(f => f.id === id);
+
+  // 점 정의 -> {x, y}. 더 이상 존재하지 않는 교차점이면 null.
+  function resolve(pt, score) {
+    if (POINT[pt.t]) return POINT[pt.t].at(pt, score);
+    if (pt.t === 'base') { const b = BASE[pt.key]; return b ? { x: b[0], y: b[1] } : null; }
+    if (pt.t === 'mid') {
+      const a = resolve(pt.a, score), b = resolve(pt.b, score);
+      return a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null;
+    }
+    if (pt.t === 'cross') {
+      const f = byId(score, pt.f), g = byId(score, pt.g);
+      return f && g ? crossings(f, g, score)[pt.n] || null : null;
+    }
+    const f = byId(score, pt.f);
+    if (!f) return null;
+    if (pt.t === 'center') return f.c ? resolve(f.c, score) : null;
+    if (pt.t === 'end' && FIG[f.t]?.ends) { const g = geometry(f, score); return g ? g.poly[pt.e ? g.poly.length - 1 : 0] : null; }
+    if (pt.t === 'end' && f.pts) return resolve(pt.e ? f.pts[f.pts.length - 1] : f.pts[0], score);
+    return null;
+  }
+
+  // ---------- 도형 ----------
+  // 도형 -> {circle:{x,y,r}} 또는 {poly:[점...], closed}. 그릴 수 없으면 null.
+  // 결과는 score 배열마다 기억해 둔다. 도형을 고칠 때는 제자리에서 바꾸지 말고 새 배열과 새 객체를 만든다.
+  const memo = new WeakMap();
+  function memoOf(score) {
+    if (!memo.has(score)) memo.set(score, new Map());
+    return memo.get(score);
+  }
+  function geometry(fig, score) {
+    if (FIG[fig.t]) return FIG[fig.t].geometry(fig, score);
+    const m = memoOf(score);
+    if (!m.has(fig)) m.set(fig, shape(fig, score));
+    return m.get(fig);
+  }
+  function shape(fig, score) {
+    if (fig.t === 'circle') {
+      const c = resolve(fig.c, score), r = resolve(fig.r, score);
+      return c && r && dist(c, r) > EPS ? { circle: { x: c.x, y: c.y, r: dist(c, r) } } : null;
+    }
+    const pts = fig.pts.map(p => resolve(p, score));
+    if (pts.length < 2 || pts.some(p => !p)) return null;
+    if (fig.t === 'path') return { poly: smooth(pts), closed: false };
+    if (fig.t === 'poly') return { poly: [...pts, pts[0]], closed: true };
+    return { poly: pts, closed: false };
+  }
+
+  // 모든 점을 지나는 부드러운 곡선 (Catmull-Rom), 정사각형 안으로 제한.
+  function smooth(p, steps = 18) {
+    if (p.length < 3) return p;
+    const out = [p[0]], lim = v => Math.min(1, Math.max(0, v));
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c;
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps, q = k => .5 * (2 * b[k] + (c[k] - a[k]) * t
+          + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+        out.push({ x: lim(q('x')), y: lim(q('y')) });
+      }
+    }
+    return out;
+  }
+
+  // ---------- 교차점 ----------
+  function segSeg(a, b, c, d) {
+    const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y, k = rx * sy - ry * sx;
+    if (Math.abs(k) < EPS * EPS) return [];
+    const t = ((c.x - a.x) * sy - (c.y - a.y) * sx) / k, u = ((c.x - a.x) * ry - (c.y - a.y) * rx) / k;
+    return t >= -EPS && t <= 1 + EPS && u >= -EPS && u <= 1 + EPS ? [{ x: a.x + t * rx, y: a.y + t * ry }] : [];
+  }
+  function segCircle(a, b, o) {
+    const dx = b.x - a.x, dy = b.y - a.y, fx = a.x - o.x, fy = a.y - o.y;
+    const A = dx * dx + dy * dy, B = 2 * (fx * dx + fy * dy), D = B * B - 4 * A * (fx * fx + fy * fy - o.r * o.r);
+    if (A < EPS * EPS || D < 0) return [];
+    return [-1, 1].map(s => (-B + s * Math.sqrt(D)) / (2 * A)).filter(t => t >= -EPS && t <= 1 + EPS)
+      .map(t => ({ x: a.x + t * dx, y: a.y + t * dy }));
+  }
+  function circleCircle(p, q) {
+    const d = dist(p, q);
+    if (d < EPS || d > p.r + q.r || d < Math.abs(p.r - q.r)) return [];
+    const a = (p.r * p.r - q.r * q.r + d * d) / (2 * d), h = Math.sqrt(Math.max(0, p.r * p.r - a * a));
+    const x = p.x + a * (q.x - p.x) / d, y = p.y + a * (q.y - p.y) / d;
+    return [1, -1].map(s => ({ x: x + s * h * (q.y - p.y) / d, y: y - s * h * (q.x - p.x) / d }));
+  }
+  // 두 도형이 정사각형 안에서 만나는 점들. 위에서 아래, 왼쪽에서 오른쪽 순서.
+  function crossings(f, g, score) {
+    const a = geometry(f, score), b = geometry(g, score), out = [];
+    if (!a || !b || a.many || b.many) return out;
+    const segs = o => o.poly.slice(1).map((p, i) => [o.poly[i], p]);
+    let raw = [];
+    if (a.circle && b.circle) raw = circleCircle(a.circle, b.circle);
+    else if (a.circle) for (const s of segs(b)) raw.push(...segCircle(s[0], s[1], a.circle));
+    else if (b.circle) for (const s of segs(a)) raw.push(...segCircle(s[0], s[1], b.circle));
+    else for (const s of segs(a)) for (const t of segs(b)) raw.push(...segSeg(s[0], s[1], t[0], t[1]));
+    for (const p of raw) {
+      const inside = p.x > -EPS && p.x < 1 + EPS && p.y > -EPS && p.y < 1 + EPS;
+      if (inside && !out.some(q => dist(p, q) < SAME)) out.push(p);
+    }
+    return out.sort((p, q) => Math.abs(p.y - q.y) > .02 ? p.y - q.y : p.x - q.x);
+  }
+
+  // ---------- 이름을 붙일 수 있는 점 찾기 ----------
+  // 단계 0: 기준점 9개, 원의 중심, 선의 시작과 끝, 교차점
+  function namedPoints(score, maxCross = 36) {
+    const out = Object.keys(BASE).map(k => ({ def: base(k), x: BASE[k][0], y: BASE[k][1], lv: 0 }));
+    const add = def => {
+      const p = resolve(def, score);
+      if (p && !out.some(q => dist(p, q) < SAME)) { out.push({ def, x: p.x, y: p.y, lv: 0 }); return 1; }
+      return 0;
+    };
+    for (const f of score) {
+      if (f.c) add({ t: 'center', f: f.id });
+      else if (FIG[f.t] ? FIG[f.t].ends : f.t !== 'poly') { add({ t: 'end', f: f.id, e: 0 }); add({ t: 'end', f: f.id, e: 1 }); }
+    }
+    let n = 0;
+    for (let i = score.length - 1; i > 0; i--) for (let j = i - 1; j >= 0; j--) {
+      const c = crossings(score[j], score[i], score);
+      for (let k = 0; k < c.length && n < maxCross; k++) n += add({ t: 'cross', f: score[j].id, g: score[i].id, n: k });
+    }
+    return out;
+  }
+  // 단계 1: 단계 0 두 점의 중간 지점. 같은 자리면 서로 가까운 두 점으로 설명한다.
+  function midPoints(named) {
+    const grid = new Map();
+    for (let i = 0; i < named.length; i++) for (let j = i + 1; j < named.length; j++) {
+      const a = named[i], b = named[j], x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, span = dist(a, b);
+      const key = Math.round(x / SAME) + ',' + Math.round(y / SAME), old = grid.get(key);
+      if (!old || span < old.span - EPS) grid.set(key, { def: mid(a.def, b.def), x, y, lv: 1, span });
+    }
+    return [...grid.values()].filter(p => !named.some(q => dist(p, q) < SAME));
+  }
+  const buildIndex = score => { const named = namedPoints(score); return { named, mids: midPoints(named) }; };
+
+  // 아무 위치 -> 말로 설명할 수 있는 가장 가까운 점 {def, x, y, lv}.
+  // depth 0: 이름 있는 점만, 1: 중간 지점, 2: 중간 지점과의 중간 지점, 3: 한 번 더.
+  function locate(p, index, depth = 2) {
+    const { named, mids } = index;
+    let best = null, cost = Infinity;
+    const keep = (q, c) => { if (c < cost - EPS) { cost = c; best = q; } };
+    for (const q of named) keep(q, dist(p, q) - .022);
+    if (depth > 0) for (const q of mids) keep(q, dist(p, q) - .008);
+    const near = (target, list) => {
+      let b = null, d = Infinity;
+      for (const q of list) { const e = (q.x - target.x) ** 2 + (q.y - target.y) ** 2; if (e < d) { d = e; b = q; } }
+      return b;
+    };
+    const halves = (target, bases, find) => {
+      let r = null, rd = Infinity;
+      for (const a of bases) {
+        const b = find({ x: 2 * target.x - a.x, y: 2 * target.y - a.y });
+        if (!b || dist(a, b) < SAME) continue;
+        const q = { def: mid(a.def, b.def), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, lv: b.lv + 1 };
+        const c = dist(target, q) + dist(a, b) * .004;
+        if (c < rd) { rd = c; r = q; }
+      }
+      return r;
+    };
+    if (depth > 1) { const q = halves(p, named, t => near(t, mids)); if (q) keep(q, dist(p, q)); }
+    if (depth > 2) {
+      const q = halves(p, named.slice(0, 9), t => halves(t, named.slice(0, 9), u => near(u, mids)));
+      if (q) keep(q, dist(p, q) + .008);
+    }
+    return best;
+  }
+
+  // ---------- 문장 ----------
+  function josa(word, pair) { // josa('원', '을/를') -> '원을'
+    const [withFinal, without] = pair.split('/'), c = word.charCodeAt(word.length - 1) - 0xAC00;
+    const final = c >= 0 && c < 11172 ? c % 28 : 0;
+    return word + (final && !(pair === '으로/로' && final === 8) ? withFinal : without);
+  }
+  const KO_ORD = ['', '첫', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const EN_ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  const koOrd = n => (KO_ORD[n] || n) + (KO_ORD[n] ? ' 번째' : '번째');
+  const enOrd = n => EN_ORD[n] || n + 'th';
+  const POLY = { 3: ['삼각형', 'triangle'], 4: ['사각형', 'quadrilateral'], 5: ['오각형', 'pentagon'], 6: ['육각형', 'hexagon'] };
+
+  function noun(f, lang) {
+    const k = lang === 'en' ? 1 : 0, color = COLORS[f.color][k];
+    if (FIG[f.t]) return color + ' ' + FIG[f.t].noun[k];
+    if (f.t === 'circle') return color + (k ? ' circle' : ' 원');
+    if (f.t === 'path') return k ? `not straight ${color} line` : `곧지 않은 ${color} 선`;
+    if (f.t === 'poly') return color + ' ' + (POLY[f.pts.length] || ['다각형', 'polygon'])[k];
+    return color + (k ? ' line' : ' 선');
+  }
+  // 도형을 부르는 이름. before는 지금 쓰는 문장보다 앞선 도형들이다.
+  function figureName(id, before, lang) {
+    const f = byId(before, id);
+    if (!f) return lang === 'en' ? 'a missing figure' : '사라진 도형';
+    const n = noun(f, lang), same = before.filter(g => noun(g, lang) === n), i = same.indexOf(f) + 1;
+    if (lang === 'en') return 'the ' + (same.length > 1 ? enOrd(i) + ' ' : '') + n;
+    return (same.length > 1 ? koOrd(i) + ' ' : '') + n;
+  }
+
+  function pointText(pt, before, lang) {
+    const en = lang === 'en', P = q => pointText(q, before, lang), N = id => figureName(id, before, lang);
+    if (pt.t === 'base') return BASE[pt.key][en ? 3 : 2];
+    if (POINT[pt.t]) return POINT[pt.t].text(pt, before, lang);
+    if (pt.t === 'mid') return en ? `a point halfway between ${P(pt.a)} and ${P(pt.b)}` : `${josa(P(pt.a), '과/와')} ${P(pt.b)}의 중간 지점`;
+    if (pt.t === 'center') return en ? `the center of ${N(pt.f)}` : `${N(pt.f)}의 중심`;
+    if (pt.t === 'end') return en ? `the point where ${N(pt.f)} ${pt.e ? 'ends' : 'starts'}`
+      : `${josa(N(pt.f), '이/가')} ${pt.e ? '끝나는' : '시작되는'} 지점`;
+    const f = byId(before, pt.f), g = byId(before, pt.g), all = f && g ? crossings(f, g, before) : [];
+    const pair = en ? `${N(pt.f)} and ${N(pt.g)} cross` : `${josa(N(pt.f), '과/와')} ${josa(N(pt.g), '이/가')} 만나는`;
+    if (all.length < 2 || !all[pt.n]) return en ? `the point where ${pair}` : `${pair} 지점`;
+    if (all.length === 2) {
+      const flat = Math.abs(all[0].y - all[1].y) <= .02, i = pt.n;
+      return en ? `the ${flat ? ['left', 'right'][i] : ['upper', 'lower'][i]} of the two points where ${pair}`
+        : `${pair} 두 지점 중 ${flat ? ['왼쪽', '오른쪽'][i] : ['위쪽', '아래쪽'][i]} 지점`;
+    }
+    return en ? `the ${enOrd(pt.n + 1)} point from the top where ${pair}` : `${pair} 지점 중 위에서 ${koOrd(pt.n + 1)} 지점`;
+  }
+
+  // 도형 하나 -> 지시문 한 문장. score 안에 있으면 그보다 앞선 도형만 참조한다.
+  function sentence(fig, score, lang = 'ko') {
+    const i = score.findIndex(f => f.id === fig.id), before = i < 0 ? score : score.slice(0, i);
+    memo.set(before, memoOf(score));
+    const P = q => pointText(q, before, lang), n = noun(fig, lang), fill = FILLS[fig.fill || 'none'];
+    if (lang === 'en') {
+      const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+      const tail = fill[1] ? ', ' + fill[1] : '';
+      if (fig.t === 'circle') return `A ${n} whose center is ${P(fig.c)} and which passes through ${P(fig.r)}${tail}.`;
+      const p = fig.pts.map(P);
+      if (fig.t === 'poly') return `A ${n} whose corners are ${list(p)}${tail}.`;
+      const through = p.length > 2 ? ` through ${list(p.slice(1, -1))}` : '';
+      return `A ${n} from ${p[0]}${through} to ${p[p.length - 1]}.`;
+    }
+    const f = fill[0] ? fill[0] + ' ' : '';
+    if (fig.t === 'circle') return `${P(fig.c)}에 중심을 두고 ${josa(P(fig.r), '을/를')} 지나는, ${f}${n}`;
+    const p = fig.pts.map(P), last = p[p.length - 1];
+    if (fig.t === 'poly') return `${p.slice(0, -1).join(', ')}, 그리고 ${josa(last, '을/를')} 꼭짓점으로 하는, ${f}${n}`;
+    if (p.length > 2) return `${p[0]}에서 시작해 ${josa(p.slice(1, -1).join(', '), '을/를')} 지나 ${last}에 닿는, ${n}`;
+    return `${p[0]}에서 ${last}까지 그은 ${n}`;
+  }
+  const instruction = (score, lang = 'ko') => (lang === 'en' ? 'Within a square: ' : '정사각형 안에서, ')
+    + score.map(f => sentence(f, score, lang)).join(lang === 'en' ? ' ' : '. ') + (lang === 'en' || !score.length ? '' : '.');
+
+  // ---------- 편집 ----------
+  const pointsOf = f => f.t === 'circle' ? [f.c, f.r] : f.pts;
+  const mapPoints = (f, fn) => f.t === 'circle' ? { ...f, c: fn(f.c), r: fn(f.r) } : { ...f, pts: f.pts.map(fn) };
+  const refs = pt => pt.t === 'mid' ? [...refs(pt.a), ...refs(pt.b)] : pt.t === 'cross' ? [pt.f, pt.g] : pt.f ? [pt.f] : [];
+  let seq = 0;
+  const newId = () => 'f' + Date.now().toString(36) + (seq++).toString(36);
+
+  // 도형 삭제. 끝점과 중심 참조는 원래 점으로 풀어 쓰고, 교차점에 기대던 도형은 함께 지운다.
+  function remove(score, id) {
+    const gone = byId(score, id);
+    if (!gone) return score;
+    const swap = pt => {
+      if (pt.t === 'mid') return mid(swap(pt.a), swap(pt.b));
+      if (pt.f !== id) return pt;
+      if (pt.t === 'center') return gone.c;
+      if (pt.t === 'end') return pt.e ? gone.pts[gone.pts.length - 1] : gone.pts[0];
+      return pt;
+    };
+    let next = score.filter(f => f.id !== id).map(f => mapPoints(f, swap));
+    while (true) {
+      const b = next.find(f => pointsOf(f).some(p => refs(p).includes(id)));
+      if (!b) break;
+      next = remove(next, b.id);
+    }
+    return next;
+  }
+
+  // 손으로 그은 궤적 -> 꺾이는 지점만 남긴다 (최대 max개).
+  function simplify(trace, max = 6) {
+    const rdp = (p, e) => {
+      if (p.length < 3) return p;
+      const a = p[0], b = p[p.length - 1], L = dist(a, b);
+      let k = 0, m = 0;
+      for (let i = 1; i < p.length - 1; i++) {
+        const d = L < EPS ? dist(p[i], a) : Math.abs((b.x - a.x) * (a.y - p[i].y) - (a.x - p[i].x) * (b.y - a.y)) / L;
+        if (d > m) { m = d; k = i; }
+      }
+      return m > e ? [...rdp(p.slice(0, k + 1), e).slice(0, -1), ...rdp(p.slice(k), e)] : [a, b];
+    };
+    let e = .03, out = rdp(trace, e);
+    while (out.length > max) out = rdp(trace, e *= 1.25);
+    return out;
+  }
+
+  // ---------- 랜덤 ----------
+  function randomFigure(score, opt = {}) {
+    const rnd = opt.random || Math.random, pick = a => a[Math.floor(rnd() * a.length)];
+    const index = buildIndex(score), depth = opt.depth ?? 2;
+    const linked = index.named.slice(9);
+    const point = () => {
+      const u = rnd();
+      if (linked.length && u < .38) return pick(linked);
+      if (depth === 0 || u < .6) return pick(index.named);
+      if (depth === 1 || u < .85) return pick(index.mids);
+      return locate({ x: rnd(), y: rnd() }, index, depth);
+    };
+    const used = score.length ? score[score.length - 1].color : '';
+    for (let tries = 0; tries < 80; tries++) {
+      const u = rnd(), t = opt.type || (u < .42 ? 'line' : u < .6 ? 'path' : u < .84 ? 'circle' : 'poly');
+      const color = pick(['black', 'red', 'yellow', 'blue'].filter(c => c !== used));
+      const fill = rnd() < .5 ? pick(['v', 'h', 'up', 'down']) : 'none', id = newId();
+      if (t === 'circle') {
+        const c = point(), r = point(), d = dist(c, r);
+        const twin = score.some(f => { const g = f.t === 'circle' && geometry(f, score); return g && dist(g.circle, c) < .02 && Math.abs(g.circle.r - d) < .02; });
+        if (d > .1 && d < .52 && !twin) return { id, t, color, fill, c: c.def, r: r.def };
+        continue;
+      }
+      const n = t === 'line' ? 2 : t === 'poly' ? 3 + Math.floor(rnd() * 2) : 3 + Math.floor(rnd() * 3);
+      let p = Array.from({ length: n }, point);
+      if (p.some((a, i) => p.some((b, j) => i < j && dist(a, b) < .16))) continue;
+      const ends = q => { const a = resolve(q.pts[0], score), b = resolve(q.pts[1], score); return Math.min(dist(a, p[0]) + dist(b, p[1]), dist(a, p[1]) + dist(b, p[0])); };
+      if (t === 'line' && score.some(f => f.t === 'line' && ends(f) < .02)) continue;
+      if (t === 'poly') {
+        const cx = p.reduce((s, q) => s + q.x, 0) / n, cy = p.reduce((s, q) => s + q.y, 0) / n;
+        p.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+        const area = Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % n]; return s + a.x * b.y - b.x * a.y; }, 0)) / 2;
+        if (area < .04 || area > .4) continue;
+        return { id, t, color, fill, pts: p.map(q => q.def) };
+      }
+      return { id, t, color, pts: p.map(q => q.def) };
+    }
+    return { id: newId(), t: 'line', color: 'black', pts: [base('TL'), base('BR')] };
+  }
+  function randomScore(n, opt) { const s = []; while (s.length < n) s.push(randomFigure(s, opt)); return s; }
+
+  // 저장본이나 다른 툴에서 받은 데이터 검사. 앞선 도형만 참조해야 한다.
+  function isValid(score) {
+    if (!Array.isArray(score) || score.length > 200) return false;
+    const seen = new Set();
+    const ok = (p, d = 0) => !!p && d < 12 && (p.t === 'base' ? Object.hasOwn(BASE, p.key)
+      : p.t === 'mid' ? ok(p.a, d + 1) && ok(p.b, d + 1)
+      : p.t === 'cross' ? seen.has(p.f) && seen.has(p.g) && Number.isInteger(p.n)
+      : (p.t === 'end' || p.t === 'center') && seen.has(p.f));
+    return score.every(f => {
+      const good = !!f && typeof f.id === 'string' && !seen.has(f.id) && Object.hasOwn(COLORS, f.color) && Object.hasOwn(FILLS, f.fill || 'none')
+        && (f.t === 'circle' ? ok(f.c) && ok(f.r) : ['line', 'path', 'poly'].includes(f.t) && Array.isArray(f.pts) && f.pts.length > 1 && f.pts.every(p => ok(p)));
+      if (good) seen.add(f.id);
+      return good;
+    });
+  }
+
+  const api = { FIG, POINT, BASE, COLORS, FILLS, base, mid, dist, resolve, geometry, crossings, buildIndex, locate, josa, noun, figureName,
+    pointText, sentence, instruction, pointsOf, mapPoints, refs, newId, remove, simplify, randomFigure, randomScore, isValid };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.LeWitt = api;
+})(typeof window === 'object' ? window : globalThis);
+
+</script><script>
+/* 솔르윗 지시문 탐험: core.js의 문법에 실제 작품을 읽는 데 필요한 도형과 점을 더하고,
+   도형 하나를 '누를 수 있는 단어'의 나열로 바꾼다. 화면과 무관하다. */
+(function (root) {
+  'use strict';
+  const L = typeof module === 'object' && module.exports ? require('./core.js') : root.LeWitt;
+  const { FIG, POINT, BASE, resolve, dist, josa, figureName, pointText } = L;
+  const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const find = (score, id) => score.find(f => f.id === id);
+
+  // ---------- 새 점 ----------
+  POINT.eq = { // 세 점에서 같은 거리에 있는 지점
+    at(p, s) {
+      const [a, b, c] = [p.a, p.b, p.c].map(q => resolve(q, s));
+      if (!a || !b || !c) return null;
+      const d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+      if (Math.abs(d) < 1e-6) return null;
+      const n = q => q.x * q.x + q.y * q.y;
+      return { x: (n(a) * (b.y - c.y) + n(b) * (c.y - a.y) + n(c) * (a.y - b.y)) / d,
+        y: (n(a) * (c.x - b.x) + n(b) * (a.x - c.x) + n(c) * (b.x - a.x)) / d };
+    },
+    text: (p, before, lang) => `${pointText(p.a, before, lang)}, ${pointText(p.b, before, lang)}, 그리고 ${pointText(p.c, before, lang)}에서 같은 거리에 있는 지점`
+  };
+  POINT.rim = { // 원의 둘레에서 p를 향하는 쪽의 지점
+    at(p, s) {
+      const f = find(s, p.f), g = f && L.geometry(f, s), q = resolve(p.p, s);
+      if (!g?.circle || !q) return null;
+      const c = g.circle, d = dist(c, q);
+      return d < 1e-6 ? null : { x: c.x + (q.x - c.x) / d * c.r, y: c.y + (q.y - c.y) / d * c.r };
+    },
+    text: (p, before, lang) => `${figureName(p.f, before, lang)}의 둘레`
+  };
+  const refs = p => p.t === 'mid' ? [...refs(p.a), ...refs(p.b)] : p.t === 'eq' ? [...refs(p.a), ...refs(p.b), ...refs(p.c)]
+    : p.t === 'rim' ? [p.f, ...refs(p.p)] : p.t === 'cross' ? [p.f, p.g] : p.f ? [p.f] : [];
+
+  // ---------- 고를 수 있는 말 ----------
+  const LEN = [[.25, '반의반만'], [.5, '절반만'], [.53, '절반을 조금 넘게'], [.75, '4분의 3만'], [1, '끝까지']];
+  const DIA = [[1 / 6, '6분의 1'], [.25, '4분의 1'], [1 / 3, '3분의 1'], [.5, '절반'], [2 / 3, '3분의 2'], [.75, '4분의 3'], [1, '전체']];
+  const RATIO = [[.25, '4분의 1'], [.4, '5분의 2'], [.5, '절반'], [2 / 3, '3분의 2'], [1, '한 배'], [1.5, '한 배 반'], [2, '두 배'], [2.5, '두 배 반']];
+  const HANDS = [['', '곧은'], ['thick', '굵은'], ['wobbly', '곧지 않은'], ['broken', '끊어진']];
+  const SETS = { corners: ['네 꼭짓점', ['TL', 'TR', 'BL', 'BR']], sides: ['네 변의 중점', ['T', 'R', 'B', 'L']], nine: ['아홉 개의 기준점', Object.keys(BASE)], center: ['중심', ['C']] };
+  const AREAS = { all: ['정사각형 전체', 0, 0, 1, 1], tl: ['왼쪽 위 칸', 0, 0, .5, .5], tr: ['오른쪽 위 칸', .5, 0, 1, .5], bl: ['왼쪽 아래 칸', 0, .5, .5, 1], br: ['오른쪽 아래 칸', .5, .5, 1, 1],
+    left: ['왼쪽 절반', 0, 0, .5, 1], right: ['오른쪽 절반', .5, 0, 1, 1], top: ['위쪽 절반', 0, 0, 1, .5], bottom: ['아래쪽 절반', 0, .5, 1, 1], mid: ['가운데 칸', .25, .25, .75, .75] };
+  const DIRS = { v: '수직선', h: '수평선', u: '오르는 대각선', d: '내리는 대각선', vh: '수직선과 수평선', ud: '두 방향의 대각선', vhu: '수직선과 수평선과 오르는 대각선', vhud: '네 방향의 선' };
+  const COUNTS = { net: [5, 10, 20, 50], rays: [6, 12, 24, 48], arcs: [4, 8, 16, 24], grid: [4, 8, 12, 16], hatch: [8, 16, 24, 32] };
+  const near = (list, v) => list.reduce((a, b) => Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a);
+
+  // ---------- 새 도형 ----------
+  const P = (f, s) => { const p = f.pts.map(q => resolve(q, s)); return p.some(q => !q) ? null : p; };
+  const line = (a, b) => dist(a, b) < 1e-4 ? null : { poly: [a, b], closed: false };
+  const closed = p => ({ poly: [...p, p[0]], closed: true });
+  const rng = seed => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  // a→b의 수직 방향 중 정사각형의 중심이 있는 쪽 (단위 벡터)
+  function inward(a, b) {
+    const d = dist(a, b); let n = { x: -(b.y - a.y) / d, y: (b.x - a.x) / d };
+    const m = lerp(a, b, .5), k = n.x * (.5 - m.x) + n.y * (.5 - m.y);
+    return k < -1e-6 || (Math.abs(k) <= 1e-6 && n.x < 0) ? { x: -n.x, y: -n.y } : n;
+  }
+  const go = (p, v, k) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
+  // 길이: {k:비율} 또는 {a:점, b:점} 사이의 거리
+  function measure(len, s, unit) {
+    if (len.a) { const a = resolve(len.a, s), b = resolve(len.b, s); return a && b ? dist(a, b) : 0; }
+    return len.k * unit;
+  }
+  Object.assign(FIG, {
+    toward: { noun: ['선', 'line'], ends: true, n: 2, geometry(f, s) {
+      const p = P(f, s); if (!p) return null;
+      const d = dist(p[0], p[1]), m = measure(f.len, s, d);
+      return d < 1e-4 || m < 1e-4 ? null : line(p[0], lerp(p[0], p[1], m / d));
+    } },
+    axis: { noun: ['선', 'line'], ends: true, n: 2, geometry(f, s) {
+      const p = P(f, s); return p && line(lerp(p[0], p[1], .5 - f.k / 2), lerp(p[0], p[1], .5 + f.k / 2));
+    } },
+    disc: { noun: ['원', 'circle'], n: 1, geometry(f, s) {
+      const c = resolve(f.c, s), r = measure(f.len, s, 1) / 2; return c && r > 1e-3 ? { circle: { x: c.x, y: c.y, r } } : null;
+    } },
+    rect: { noun: ['직사각형', 'rectangle'], n: 2, geometry(f, s) {
+      const p = P(f, s); if (!p || dist(...p) < 1e-3) return null;
+      const v = inward(...p), d = dist(...p) * f.k; return closed([p[0], p[1], go(p[1], v, d), go(p[0], v, d)]);
+    } },
+    para: { noun: ['평행사변형', 'parallelogram'], n: 3, geometry(f, s) {
+      const p = P(f, s); if (!p) return null;
+      const w = dist(p[0], p[1]), e = dist(p[0], p[2]); if (w < 1e-3 || e < 1e-3) return null;
+      const v = { x: (p[2].x - p[0].x) / e, y: (p[2].y - p[0].y) / e }; return closed([p[0], p[1], go(p[1], v, w * f.k), go(p[0], v, w * f.k)]);
+    } },
+    trap: { noun: ['사다리꼴', 'trapezoid'], n: 3, geometry(f, s) {
+      const p = P(f, s); if (!p) return null;
+      const w = dist(p[0], p[1]), e = dist(p[0], p[2]); if (w < 1e-3 || e < 1e-3) return null;
+      const q = lerp(p[0], p[2], w * f.k / e), u = { x: p[1].x - p[0].x, y: p[1].y - p[0].y }; return closed([p[0], p[1], go(q, u, 2), q]);
+    } },
+    sqax: { noun: ['정사각형', 'square'], n: 2, geometry(f, s) {
+      const p = P(f, s); if (!p || dist(...p) < 1e-3) return null;
+      let m = f.len.k;
+      if (f.len.sum) {
+        m = 0;
+        for (const g of s.slice(0, s.findIndex(q => q.id === f.id))) if (g.t === 'line') { const q = L.geometry(g, s)?.poly; if (q) m += dist(q[0], q[1]) / 2; }
+      }
+      if (m < 1e-3) return null;
+      const d = dist(...p), a = lerp(p[0], p[1], .5 - m / d / 2), b = lerp(p[0], p[1], .5 + m / d / 2), v = inward(a, b);
+      return closed([a, b, go(b, v, m), go(a, v, m)]);
+    } },
+    net: { noun: ['선들', 'lines'], n: 0, geometry(f) {
+      const r = rng(f.seed || 1), p = f.set === 'rand' ? Array.from({ length: f.n }, () => ({ x: r(), y: r() })) : SETS[f.set][1].map(k => ({ x: BASE[k][0], y: BASE[k][1] }));
+      const many = [];
+      p.forEach((a, i) => p.slice(i + 1).forEach(b => many.push(line(a, b))));
+      return { many: many.filter(Boolean) };
+    } },
+    rays: { noun: ['선들', 'lines'], n: 1, geometry(f, s) {
+      const from = f.set ? SETS[f.set][1].map(k => ({ x: BASE[k][0], y: BASE[k][1] })) : P(f, s); if (!from) return null;
+      const r = rng(f.seed || 1), many = [], g = 16;
+      for (const a of from) for (let i = 0; i < f.n; i++) many.push(line(a, { x: Math.round(r() * g) / g, y: Math.round(r() * g) / g }));
+      return { many: many.filter(Boolean) };
+    } },
+    arcs: { noun: ['원과 호', 'circles and arcs'], n: 0, geometry(f) {
+      const many = [], step = 1 / f.n;
+      for (const k of SETS[f.set][1]) {
+        const far = Math.max(...['TL', 'TR', 'BL', 'BR'].map(q => Math.hypot(BASE[q][0] - BASE[k][0], BASE[q][1] - BASE[k][1])));
+        for (let r = step; r < far - 1e-6; r += step) many.push({ circle: { x: BASE[k][0], y: BASE[k][1], r } });
+      }
+      return { many };
+    } },
+    box: { noun: ['도형', 'figure'], n: 1, geometry(f, s) { // 중심과 너비, 높이로 정한 삼각형이나 사각형
+      const c = resolve(f.c, s); if (!c) return null;
+      const x0 = c.x - f.w / 2, x1 = c.x + f.w / 2, y0 = c.y - f.h / 2, y1 = c.y + f.h / 2;
+      return closed(f.shape === 'tri' ? [{ x: c.x, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }] : [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]);
+    } },
+    grid: { noun: ['격자', 'grid'], n: 0, geometry(f) {
+      const many = [];
+      for (let i = 1; i < f.n; i++) { const t = i / f.n; many.push(line({ x: t, y: 0 }, { x: t, y: 1 }), line({ x: 0, y: t }, { x: 1, y: t })); }
+      return { many };
+    } },
+    hatch: { noun: ['선들', 'lines'], n: 0, geometry(f) {
+      const [, x0, y0, x1, y1] = AREAS[f.area], w = x1 - x0, h = y1 - y0, st = 1 / f.n, many = [];
+      if (f.dirs.includes('v')) for (let x = x0 + st / 2; x < x1; x += st) many.push(line({ x, y: y0 }, { x, y: y1 }));
+      if (f.dirs.includes('h')) for (let y = y0 + st / 2; y < y1; y += st) many.push(line({ x: x0, y }, { x: x1, y }));
+      const ds = st * Math.SQRT2;
+      if (f.dirs.includes('d')) for (let c = -h + ds / 2; c < w; c += ds) { const a = Math.max(0, c), b = Math.min(w, h + c); if (b - a > .004) many.push(line({ x: x0 + a, y: y0 + a - c }, { x: x0 + b, y: y0 + b - c })); }
+      if (f.dirs.includes('u')) for (let c = ds / 2; c < w + h; c += ds) { const a = Math.max(0, c - h), b = Math.min(w, c); if (b - a > .004) many.push(line({ x: x0 + a, y: y0 + c - a }, { x: x0 + b, y: y0 + c - b })); }
+      return { many };
+    } }
+  });
+
+  // ---------- 단어 ----------
+  // 문자열은 고정된 글, {slot, path, text}는 누를 수 있는 단어. slot은 메뉴의 종류다.
+  function pointTokens(p, before, path) {
+    const me = text => ({ slot: 'point', path, text });
+    const T = k => pointTokens(p[k], before, [...path, k]), last = ts => { const t = ts[ts.length - 1]; return t.text ?? t; };
+    const wa = ts => [...ts, josa(last(ts), '과/와').slice(last(ts).length) + ' '];
+    if (p.t === 'mid') return [...wa(T('a')), ...T('b'), '의 ', me('중간 지점')];
+    if (p.t === 'eq') return [...T('a'), ', ', ...T('b'), ', 그리고 ', ...T('c'), '에서 ', me('같은 거리에 있는 지점')];
+    if (p.t === 'base' && p.key === 'C') return [me('정사각형의 중심')];
+    return [me(pointText(p, before, 'ko'))];
+  }
+  // ---------- 짧은 말 ----------
+  // 같은 데이터를 짧게 읽는다. 여러 번 겹친 중간 지점은 '사이'로 줄이고, 정확한 위치는 데이터에 그대로 있다.
+  const NEAR = { TL: '왼쪽 위', T: '위', TR: '오른쪽 위', L: '왼쪽', C: '중심', R: '오른쪽', BL: '왼쪽 아래', B: '아래', BR: '오른쪽 아래' };
+  const jo = (word, pair) => /\d$/.test(word) ? word + pair.split('/')['136780'.includes(word.slice(-1)) ? 0 : 1] : josa(word, pair);
+  const isAid = f => f.t === 'line' && f.color === 'pencil';
+  const nounOf = f => FIG[f.t] ? (f.t === 'box' ? (f.shape === 'tri' ? '삼각형' : f.w === f.h ? '정사각형' : '사각형') : FIG[f.t].noun[0])
+    : f.t === 'circle' ? '원' : f.t === 'poly' ? ({ 3: '삼각형', 4: '사각형' }[f.pts.length] || '다각형') : f.t === 'path' ? '곡선' : '선';
+  function shortName(id, before) {
+    const f = find(before, id); if (!f) return '사라진 도형';
+    const name = g => isAid(g) ? '보조선' : L.COLORS[g.color][0] + ' ' + nounOf(g), n = name(f), same = before.filter(g => name(g) === n);
+    return n + (same.length > 1 ? ' ' + (same.indexOf(f) + 1) : '');
+  }
+  function shortPoint(p, before) {
+    const N = id => shortName(id, before);
+    switch (p.t) {
+      case 'base': return NEAR[p.key];
+      case 'end': return N(p.f) + (p.e ? '의 끝' : '의 시작');
+      case 'center': return N(p.f) + '의 중심';
+      case 'rim': return N(p.f) + '의 둘레';
+      case 'eq': return '세 점에서 같은 거리인 점';
+      case 'cross': {
+        const f = find(before, p.f), g = find(before, p.g), all = f && g ? L.crossings(f, g, before) : [];
+        const which = all.length < 2 ? '' : all.length === 2 ? (Math.abs(all[0].y - all[1].y) <= .02 ? ['왼쪽 ', '오른쪽 '] : ['위쪽 ', '아래쪽 '])[p.n] || '' : p.n + 1 + '번째 ';
+        if (f && g && isAid(f) && isAid(g)) return `${jo(N(p.f), '과/와')} ${N(p.g).replace('보조선 ', '')}의 ${which}교차점`;
+        return `${jo(N(p.f), '과/와')} ${N(p.g)}의 ${which}교차점`;
+      }
+    }
+    if (p.a.t !== 'mid' && p.b.t !== 'mid') {
+      const a = shortPoint(p.a, before), b = shortPoint(p.b, before), own = p.a.f && p.a.f === p.b.f && p.a.t !== 'cross' ? N(p.a.f) + '의 ' : '';
+      return `${jo(a, '과/와')} ${own && b.startsWith(own) ? b.slice(own.length) : b}의 중간`;
+    }
+    const leaves = q => q.t === 'mid' ? [...leaves(q.a), ...leaves(q.b)] : [shortPoint(q, before)], all = [...new Set(leaves(p))];
+    if (all.length === 1) return all[0];
+    if (all.length > 2) { const t = all.slice(0, 3).join('·') + ' 사이'; if (t.length < 23) return t; all.sort((a, b) => a.length - b.length); }
+    return `${jo(all[0], '과/와')} ${all[1]} 사이`;
+  }
+  const SIZE = [[.125, '8분의 1'], [.25, '4분의 1'], [.375, '8분의 3'], [.5, '절반'], [.625, '8분의 5'], [.75, '4분의 3'], [.875, '8분의 7'], [1, '전체']];
+  function shortTokens(f, score) {
+    const i = score.findIndex(g => g.id === f.id), before = i < 0 ? score : score.slice(0, i), out = [];
+    const last = () => { const t = out[out.length - 1]; return t.text ?? t; };
+    const add = s => out.push(s), J = (pair, tail = '') => add(jo(last(), pair).slice(last().length) + tail);
+    const pt = (...path) => add({ slot: 'point', path, text: shortPoint(at(f, path), before) }), w = (slot, text, path) => add({ slot, text, path });
+    const count = () => w('count', String(f.n), ['n']), ratio = () => w('ratio', near(RATIO, f.k)[1], ['k']);
+    const HOW = ['', '한 점', '두 점', '세 점', '네 점'], many = (a, b) => f.pts.slice(a, b).map(p => shortPoint(p, before)).join(', ').length;
+    switch (f.t) {
+      case 'line': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지 '); break;
+      case 'path': pt('pts', 0); add('에서 '); if (f.pts.length > 3) add(HOW[f.pts.length - 2] || '여러 점'); else pt('pts', 1); J('을/를', ' 지나 '); pt('pts', f.pts.length - 1); add('까지 '); break;
+      case 'toward': pt('pts', 0); add('에서 '); pt('pts', 1); add(last().endsWith('쪽') ? '으로 ' : ' 쪽으로 '); w('len', f.len.a ? '두 점 사이만큼' : { .25: '조금만', .5: '절반만', .53: '절반 넘게', .75: '거의 다', 1: '끝까지' }[near(LEN, f.len.k)[0]], ['len']); add(' '); break;
+      case 'axis': pt('pts', 0); J('과/와', ' '); pt('pts', 1); add(' 한가운데에 '); ratio(); add(' 길이의 '); break;
+      case 'circle': pt('c'); add('에 놓여 '); pt('r'); J('을/를', ' 지나는 '); break;
+      case 'disc': pt('c'); add('에 놓인, 지름이 '); w('dia', f.len.a ? '두 점 사이만큼' : near(DIA, f.len.k)[1], ['len']); add('인 '); break;
+      case 'poly': if (many(0) > 60) add(HOW[f.pts.length] || '여러 점'); else f.pts.forEach((_, k) => { if (k) add(', '); pt('pts', k); }); J('을/를', ' 잇는 '); break;
+      case 'box': pt('c'); add('에 놓인, 너비 '); w('size', near(SIZE, f.w)[1], ['w']); add(' 높이 '); w('size', near(SIZE, f.h)[1], ['h']); add('의 '); break;
+      case 'rect': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지가 한 변이고 옆 변은 '); ratio(); add('인 '); break;
+      case 'para': case 'trap': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지가 한 변이고 옆 변은 '); ratio(); add('인 '); break;
+      case 'sqax': if (many(0) > 24) add('두 점의'); else { pt('pts', 0); J('과/와', ' '); pt('pts', 1); } add(' 한가운데에 한 변을 둔, 크기는 '); w('side', f.len.sum ? '앞선 선들 합의 절반' : near(DIA, f.len.k)[1], ['len']); add('인 '); break;
+      case 'net': if (f.set === 'rand') { w('set', '무작위', ['set']); add(' 점 '); count(); add('개를'); } else { w('set', SETS[f.set][0], ['set']); J('을/를'); } add(' 모두 잇는 '); break;
+      case 'rays': if (f.set) w('set', SETS[f.set][0], ['set']); else pt('pts', 0); add('에서 '); count(); add(f.set ? '개씩 뻗는 ' : '개 뻗는 '); break;
+      case 'arcs': w('set', SETS[f.set][0], ['set']); add('에서 '); count(); add('등분 간격으로 퍼지는 '); break;
+      case 'grid': count(); add('칸으로 나눈 '); break;
+      case 'hatch': w('area', AREAS[f.area][0].replace('정사각형 ', ''), ['area']); J('을/를', ' '); count(); add('간격 '); w('dirs', DIRS[f.dirs], ['dirs']); J('으로/로', ' 채운 '); break;
+    }
+    if (f.hand) { w('look', HANDS.find(h => h[0] === f.hand)[1], ['hand']); add(' '); }
+    w('look', L.COLORS[f.color][0], ['color']); add(' '); w('kind', nounOf(f), ['t']);
+    return out;
+  }
+  function tokens(f, score, short) {
+    if (short) return shortTokens(f, score);
+    const i = score.findIndex(g => g.id === f.id), before = i < 0 ? score : score.slice(0, i), out = [];
+    const last = () => { const t = out[out.length - 1]; return t.text ?? t; };
+    const add = (...a) => out.push(...a), J = (pair, tail = '') => out.push(josa(last(), pair).slice(last().length) + tail);
+    const pt = (...path) => add(...pointTokens(at(f, path), before, path));
+    const w = (slot, text, path) => add({ slot, text, path });
+    const count = () => w('count', String(f.n), ['n']);
+    const ratio = list => w('ratio', near(list, f.k)[1], ['k']);
+    const look = noun => {
+      const hand = HANDS.find(h => h[0] === (f.hand || ''));
+      if (f.hand) { w('look', hand[1], ['hand']); add(' '); }
+      w('look', L.COLORS[f.color][0], ['color']); add(' '); w('kind', noun, ['t']);
+    };
+    const noun = nounOf(f);
+    switch (f.t) {
+      case 'line': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지 그은 '); break;
+      case 'path': pt('pts', 0); add('에서 시작해 '); for (let k = 1; k < f.pts.length - 1; k++) { pt('pts', k); add(k < f.pts.length - 2 ? ', ' : ''); if (k === f.pts.length - 2) { out.pop(); J('을/를', ' 지나 '); } } pt('pts', f.pts.length - 1); add('에 닿는, '); break;
+      case 'toward': pt('pts', 0); add('에서 '); pt('pts', 1); J('을/를', ' 향해, ');
+        if (f.len.a) { pt('len', 'a'); J('과/와', ' '); pt('len', 'b'); add('의 '); w('len', '사이 거리만큼', ['len']); } else w('len', near(LEN, f.len.k)[1], ['len']);
+        add(' 그은 '); break;
+      case 'axis': pt('pts', 0); J('과/와', ' '); pt('pts', 1); J('을/를', ' 잇는 축의 한가운데에, 그 '); ratio(RATIO); add(' 길이로 놓인 '); break;
+      case 'circle': pt('c'); add('에 중심을 두고 '); pt('r'); J('을/를', ' 지나는 '); break;
+      case 'disc': pt('c'); add('에 중심을 두고, 지름이 ');
+        if (f.len.a) { pt('len', 'a'); J('과/와', ' '); pt('len', 'b'); add('의 '); w('dia', '사이 거리와 같은', ['len']); add(' '); } else { add('한 변의 '); w('dia', near(DIA, f.len.k)[1], ['len']); add('인 '); }
+        break;
+      case 'poly': f.pts.forEach((_, k) => { if (k) add(k === f.pts.length - 1 ? ', 그리고 ' : ', '); pt('pts', k); }); J('을/를', ' 잇는 '); break;
+      case 'box': pt('c'); add('에 중심을 두고, 너비가 한 변의 '); w('size', near(SIZE, f.w)[1], ['w']); add(', 높이가 한 변의 '); w('size', near(SIZE, f.h)[1], ['h']); add('인 '); break;
+      case 'rect': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지를 한 변으로 하고, 이웃한 변은 그 '); ratio(RATIO); add(' 길이인 '); break;
+      case 'para': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지를 한 변으로 하고, 옆 변은 '); pt('pts', 2); J('을/를', ' 향해 그 '); ratio(RATIO); add(' 길이로 뻗는 '); break;
+      case 'trap': pt('pts', 0); add('에서 '); pt('pts', 1); add('까지를 한 변으로 하고, 옆 변은 '); pt('pts', 2); J('을/를', ' 향해 그 '); ratio(RATIO); add(' 길이로 뻗으며, 마주 보는 변은 두 배 긴 '); break;
+      case 'sqax': pt('pts', 0); J('과/와', ' '); pt('pts', 1); J('을/를', ' 잇는 축의 한가운데에 한 변을 두고, 그 길이가 ');
+        if (f.len.sum) w('side', '앞선 선들을 모두 합한 길이의 절반', ['len']); else { add('바깥 변의 '); w('side', near(DIA, f.len.k)[1], ['len']); }
+        add('인 '); break;
+      case 'net': if (f.set === 'rand') { w('set', '무작위로 찍은', ['set']); add(' 점 '); count(); add('개를'); } else { w('set', SETS[f.set][0], ['set']); J('을/를'); } add(' 빠짐없이 서로 잇는 '); break;
+      case 'rays': if (f.set) w('set', SETS[f.set][0], ['set']); else pt('pts', 0); add('에서 격자 위의 점 '); count(); add(f.set ? '개씩을 향해 그은 ' : '개를 향해 그은 '); break;
+      case 'arcs': w('set', SETS[f.set][0], ['set']); J('을/를', ' 중심으로, 한 변을 '); count(); add('등분한 간격마다 그린 '); break;
+      case 'grid': add('가로와 세로를 '); count(); add('칸으로 나눈 '); break;
+      case 'hatch': w('area', AREAS[f.area][0], ['area']); J('을/를', ' '); w('dirs', DIRS[f.dirs], ['dirs']); J('으로/로', ' 채우되, 한 변에 '); count(); add('개 간격으로 고르게 그은 '); break;
+    }
+    look(noun);
+    add('.');
+    return out;
+  }
+  const sentence = (f, score, short) => tokens(f, score, short).map(t => t.text ?? t).join('');
+
+  // ---------- 편집 ----------
+  const at = (o, path) => path.reduce((q, k) => q?.[k], o);
+  const put = (o, path, v) => { if (!path.length) return v; const c = Array.isArray(o) ? [...o] : { ...o }; c[path[0]] = put(o[path[0]], path.slice(1), v); return c; };
+  // 손잡이가 되는 가장 바깥 점들의 경로
+  function handles(f) {
+    const r = [];
+    if (f.c) r.push(['c']); if (f.r) r.push(['r']);
+    if (f.pts && !(f.t === 'rays' && f.set)) f.pts.forEach((_, i) => r.push(['pts', i]));
+    if (f.len?.a) r.push(['len', 'a'], ['len', 'b']);
+    return r;
+  }
+  function remove(score, id) {
+    const out = [];
+    for (const f of score) {
+      if (f.id === id) continue;
+      let g = f;
+      for (const h of handles(f)) if (refs(at(f, h)).includes(id)) {
+        const p = resolve(at(f, h), score) || { x: .5, y: .5 };
+        g = put(g, h, L.locate(p, L.buildIndex(out), 2).def);
+      }
+      out.push(g);
+    }
+    return out;
+  }
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const KINDS = [['line', '선'], ['toward', '향하는 선'], ['axis', '축 위의 선'], ['path', '곡선'], ['circle', '원'], ['tri', '삼각형'], ['quad', '사각형'], ['rect', '직사각형'], ['para', '평행사변형'], ['trap', '사다리꼴'],
+    ['rays', '퍼지는 선들'], ['net', '모두 잇는 선들'], ['arcs', '원과 호'], ['grid', '격자'], ['hatch', '채우는 선들']];
+  const kindOf = f => f.t === 'box' ? f.shape : f.t === 'poly' ? (f.pts.length === 3 ? 'tri' : 'quad') : f.t === 'disc' ? 'circle' : f.t === 'sqax' ? 'quad' : f.t;
+  function convert(f, kind) {
+    const p = handles(f).map(h => at(f, h)), spare = ['TL', 'BR', 'TR', 'BL', 'C', 'T'].map(L.base);
+    const seen = new Set(p.map(q => JSON.stringify(q)));
+    for (const s of spare) if (p.length < 4 && !seen.has(JSON.stringify(s))) p.push(s);
+    const o = { id: f.id, color: f.color, hand: f.hand || '' };
+    switch (kind) {
+      case 'line': return { ...o, t: 'line', pts: p.slice(0, 2) };
+      case 'toward': return { ...o, t: 'toward', pts: p.slice(0, 2), len: { k: .53 } };
+      case 'axis': return { ...o, t: 'axis', pts: p.slice(0, 2), k: .5 };
+      case 'path': return { ...o, t: 'path', pts: p.slice(0, 3) };
+      case 'circle': return { ...o, t: 'circle', c: p[0], r: p[1] };
+      case 'tri': case 'quad': return { ...o, t: 'box', shape: kind, c: p[0].t === 'base' && p[0].key !== 'C' ? L.mid(L.base('C'), p[0]) : p[0], w: f.w || .5, h: f.h || .5 };
+      case 'rect': return { ...o, t: 'rect', pts: p.slice(0, 2), k: .5 };
+      case 'para': return { ...o, t: 'para', pts: p.slice(0, 3), k: .5 };
+      case 'trap': return { ...o, t: 'trap', pts: p.slice(0, 3), k: .5 };
+      case 'rays': return { ...o, t: 'rays', pts: p.slice(0, 1), n: 24, seed: 3 };
+      case 'net': return { ...o, t: 'net', set: 'nine', n: 10, seed: 3 };
+      case 'arcs': return { ...o, t: 'arcs', set: 'corners', n: 8 };
+      case 'grid': return { ...o, t: 'grid', n: 8 };
+      case 'hatch': return { ...o, t: 'hatch', area: 'all', dirs: 'v', n: 24 };
+    }
+  }
+  // 단어 하나에 대해 고를 수 있는 값들: [{text, fig}]
+  function choices(f, tok, score, wall, short) {
+    const say = (p, before) => short ? shortPoint(p, before) : pointText(p, before, 'ko');
+    const list = (rows, path, fn = v => v) => rows.map(([v, text]) => ({ text, fig: put(f, path, fn(v)), on: JSON.stringify(at(f, path)) === JSON.stringify(fn(v)) }));
+    const i = score.findIndex(g => g.id === f.id), idx = () => L.buildIndex(score.slice(0, i < 0 ? score.length : i));
+    const two = () => ({ a: L.base('C'), b: L.base('T') });
+    switch (tok.slot) {
+      case 'look': return [...['red', 'yellow', 'blue', 'black', 'white', 'pencil'].filter(c => c !== wall).map(c => ({ text: L.COLORS[c][0], ink: c, fig: { ...f, color: c }, on: f.color === c })),
+        ...HANDS.map(([h, text]) => ({ text, row: 1, fig: { ...f, hand: h }, on: (f.hand || '') === h }))];
+      case 'kind': return KINDS.map(([k, text]) => ({ text, fig: convert(f, k), on: kindOf(f) === k }));
+      case 'count': return list(COUNTS[f.t].map(n => [n, String(n)]), ['n']);
+      case 'ratio': return list(RATIO.filter(r => f.t !== 'axis' || r[0] <= 1), ['k']);
+      case 'len': return [...list(LEN, ['len'], k => ({ k })), { text: '두 점 사이 거리만큼', on: !!f.len.a, fig: f.len.a ? f : { ...f, len: two() } }];
+      case 'dia': return [...list(DIA, ['len'], k => ({ k })), { text: '두 점 사이 거리와 같게', on: !!f.len.a, fig: f.len.a ? f : { ...f, len: two() } }];
+      case 'side': return [...list(DIA, ['len'], k => ({ k })), ...(score.slice(0, i).some(g => g.t === 'line') ? [{ text: '앞선 선들을 합한 길이의 절반', on: !!f.len.sum, fig: { ...f, len: { sum: true } } }] : [])];
+      case 'area': return list(Object.entries(AREAS).map(([k, v]) => [k, v[0]]), ['area']);
+      case 'size': return list(SIZE, tok.path);
+      case 'dirs': return list(Object.entries(DIRS), ['dirs']);
+      case 'set': return [...Object.entries(SETS).filter(([k]) => f.t !== 'rays' || k !== 'center').map(([k, v]) => ({ text: v[0], on: f.set === k, fig: { ...f, set: k } })),
+        ...(f.t === 'net' ? [{ text: '무작위로 찍은 점', on: false, fig: { ...f, set: 'rand', seed: 1 + Math.floor(Math.random() * 1e6) } }] : []),
+        ...(f.t === 'rays' ? [{ text: '한 점에서만', on: false, fig: { ...f, set: undefined } }] : [])];
+      case 'point': {
+        const cur = at(f, tok.path), key = JSON.stringify(cur), set = v => put(f, tok.path, v);
+        const r = ['TL', 'T', 'TR', 'L', 'C', 'R', 'BL', 'B', 'BR'].map(k => ({ text: k === 'C' ? '중심' : short ? NEAR[k] : BASE[k][2], grid: true, on: cur.t === 'base' && cur.key === k, fig: set(L.base(k)) }));
+        for (const q of idx().named.slice(9)) r.push({ text: say(q.def, score.slice(0, i)), row: 1, on: JSON.stringify(q.def) === key, fig: set(q.def) });
+        const deep = p => p.t === 'mid' ? 1 + Math.max(deep(p.a), deep(p.b)) : 0;
+        if (deep(cur) < 4) { const near = cur.t === 'base' && cur.key === 'C' ? 'T' : 'C'; r.push({ text: short ? `${NEAR[near]} 쪽으로 절반 옮기기` : `${josa(near === 'C' ? '중심' : BASE[near][2], '과/와')}의 중간 지점으로`, row: 2, fig: set(L.mid(cur, L.base(near))) }); }
+        if (cur.t === 'mid' && !short) r.push({ text: '앞의 점만 남기기', row: 2, fig: set(cur.a) }, { text: '뒤의 점만 남기기', row: 2, fig: set(cur.b) });
+        if (f.t === 'rays' && tok.path.length === 2) r.push({ text: '네 꼭짓점 모두에서', row: 2, fig: { ...f, set: 'corners' } }, { text: '네 변의 중점 모두에서', row: 2, fig: { ...f, set: 'sides' } });
+        return r;
+      }
+    }
+    return [];
+  }
+  // 아무 단어 하나를 다른 말로 바꾼다. 그려지지 않는 결과는 버린다.
+  function vary(score, wall, short) {
+    for (let k = 0; k < 60; k++) {
+      const i = Math.floor(Math.random() * score.length), f = score[i], ts = tokens(f, score, short).filter(t => t.slot && !(t.slot === 'kind' && Math.random() < .8));
+      if (!ts.length) continue;
+      const tok = pick(ts), c = choices(f, tok, score, wall, short).filter(o => !o.on);
+      if (!c.length) continue;
+      const next = score.map((g, j) => j === i ? pick(c).fig : g);
+      if (next.every(g => drawable(g, next, score))) return { score: next, id: f.id };
+    }
+    return null;
+  }
+  const drawable = (f, score, was) => !!L.geometry(f, score) || (was && !L.geometry(f, was));
+
+  // ---------- 실제 작품 ----------
+  const { base, mid } = L, B = {};
+  for (const k in BASE) B[k] = base(k);
+  const cross = (f, g, n = 0) => ({ t: 'cross', f, g, n }), end = (f, e = 1) => ({ t: 'end', f, e }), eq = (a, b, c) => ({ t: 'eq', a, b, c });
+  const ln = (id, color, a, b, hand) => ({ id, t: 'line', color, hand: hand || '', pts: [a, b] }), aid = (id, a, b) => ln(id, 'pencil', a, b, 'broken');
+  const M = mid, { C, TL, TR, BL, BR, T, R, L: W } = B, S = B.B; // W = 좌측 변의 중점, S = 하단 변의 중점
+  const MOCA = n => `https://massmoca.org/event/walldrawing${n}/`;
+  const FOLDER = '전시 앱 화면', ETCH = '에칭 연작 〈여섯 개의 기하학적 도형의 위치〉';
+  const pt = (x, y) => L.locate({ x, y }, L.buildIndex([]), 3).def;
+  const WORKS = [
+    { id: 'w159', name: '월 드로잉 #159', year: 1973, medium: '빨강과 검정 크레용', from: FOLDER, group: 0, note: '두 선 모두 반대편 꼭짓점까지 가지 않고 중심을 조금 지나 멈춰요. 멈추는 자리는 전시 앱 사진에서 쟀어요.',
+      score: [{ id: 'a', t: 'toward', color: 'red', hand: '', pts: [BL, TR], len: { k: .53 } }, { id: 'b', t: 'toward', color: 'red', hand: '', pts: [BR, TL], len: { k: .53 } }] },
+    { id: 'w163', name: '월 드로잉 #163', year: 1973, medium: '빨강과 검정 크레용', from: FOLDER, group: 0, note: '원문이 캡처에 없어서, 사진 속 위치를 재어 솔르윗식 문장으로 옮겼어요.',
+      score: [ln('a', 'red', M(W, BL), M(C, BR)), ln('b', 'red', M(T, TR), end('a'))] },
+    { id: 'w209', name: '월 드로잉 #209', year: 1973, medium: '빨강과 검정 크레용, 연필', from: FOLDER, group: 0, note: '선의 길이도 숫자가 아니라 다른 두 지점 사이의 거리로 정해져요.',
+      score: [{ id: 'a', t: 'toward', color: 'red', hand: '', pts: [M(TR, T), S], len: { a: M(C, BL), b: M(TL, W) } }] },
+    { id: 'w283', name: '월 드로잉 #283', year: 1976, medium: '빨강, 노랑, 파랑 크레용, 연필', from: FOLDER, group: 0, note: '원작은 가로로 긴 벽에 그려졌어요. 여기서는 정사각형에 맞추고, 원의 지름은 벽 높이와의 비율로 옮겼어요.',
+      score: [{ id: 'a', t: 'disc', color: 'blue', hand: '', c: C, len: { k: 1 / 3 } }, ln('b', 'red', M({ t: 'center', f: 'a' }, { t: 'rim', f: 'a', p: TR }), TR), ln('c', 'yellow', cross('a', 'b'), M({ t: 'rim', f: 'a', p: W }, W))] },
+    { id: 'eCircle', name: '원의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '캡션 뒷부분이 캡처에서 잘려, 남은 연필 표시로 두 번째 점과 중심을 되짚었어요.',
+      score: [aid('a', M(M(C, TR), T), M(M(C, R), M(R, BR))), aid('b', M(M(C, M(W, TL)), W), M(M(C, TR), M(R, TR))),
+        aid('c', M(M(C, S), M(C, BL)), M(M(C, R), M(R, M(R, TR)))), aid('d', M(cross('a', 'b'), M(M(C, TL), M(M(C, TL), T))), M(end('c'), S)),
+        { id: 'e', t: 'disc', color: 'black', hand: '', c: eq(C, M(C, TL), M(end('a', 0), end('c'))), len: { a: cross('a', 'b'), b: cross('c', 'd') } }] },
+    { id: 'eSquare', name: '정사각형의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '한 변은 세 연필 선을 합한 길이의 절반이에요. 잘린 캡션 뒷부분은 연필 표시로 되짚었어요.',
+      score: [aid('a', M(C, M(M(C, TL), W)), M(C, M(C, S))), aid('b', M(end('a', 0), M(M(C, TR), T)), end('a', 0)),
+        aid('c', M(end('a', 0), eq(end('a'), end('b', 0), M(M(C, R), M(M(C, TR), T)))), end('a', 0)),
+        { id: 'd', t: 'sqax', color: 'black', hand: '', pts: [M(M(M(C, TR), T), M(end('b', 0), M(M(C, R), M(M(C, TR), T)))), M(R, M(C, BR))], len: { sum: true } }] },
+    { id: 'eTriangle', name: '삼각형의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '잘린 캡션 뒷부분은 연필 표시로 되짚었어요.',
+      score: [aid('a', M(BL, M(S, M(W, BL))), M(M(C, R), M(M(R, TR), M(T, TR)))), aid('b', M(M(M(C, R), M(R, BR)), M(C, BR)), M(end('a', 0), M(W, TL))),
+        aid('c', M(M(end('b', 0), end('a')), M(M(T, TR), M(R, TR))), TL), aid('d', M(T, TR), M(M(M(C, TL), M(C, W)), end('a'))),
+        { id: 'e', t: 'poly', color: 'black', hand: '', pts: [cross('a', 'b'), cross('c', 'd'), eq(end('d'), end('a'), M(S, BR))] }] },
+    { id: 'eRect', name: '직사각형의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '캡션 전체를 옮겼어요. 좌측 변의 위치를 세 선이 정해요.',
+      score: [aid('a', M(T, TL), M(M(C, BL), S)), aid('b', M(W, TL), M(M(C, TR), R)), aid('c', M(end('b'), M(S, BR)), M(M(C, BL), W)),
+        { id: 'd', t: 'rect', color: 'black', hand: '', pts: [cross('a', 'b'), cross('a', 'c')], k: 1.5 }] },
+    { id: 'ePara', name: '평행사변형의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '캡션 전체를 옮겼어요. 두 쌍의 선이 만나는 두 지점이 윗변이 돼요.',
+      score: [aid('a', M(C, M(T, TL)), M(S, BR)), aid('b', T, eq(C, M(C, S), M(W, BL))), aid('c', M(T, TR), BR), aid('d', M(R, TR), M(M(C, TL), M(T, TL))),
+        { id: 'e', t: 'para', color: 'black', hand: '', pts: [cross('a', 'b'), cross('c', 'd'), M(end('b'), M(S, BL))], k: .4 }] },
+    { id: 'eTrap', name: '사다리꼴의 위치', year: 1974, medium: ETCH, from: FOLDER, group: 0, note: '캡션 전체를 옮겼어요. 윗변은 아랫변의 절반, 왼쪽 변은 윗변의 한 배 반이에요.',
+      score: [aid('a', M(M(C, TL), M(T, TL)), M(R, TR)), aid('b', M(T, M(T, TL)), M(M(C, S), M(S, BL))), aid('c', M(T, TR), C),
+        { id: 'd', t: 'trap', color: 'black', hand: '', pts: [cross('a', 'b'), cross('a', 'c'), M(M(C, BL), M(W, BL))], k: 1.5 }] },
+    { id: 'w154', name: '월 드로잉 #154', year: 1973, medium: '빨강과 검정 크레용', from: 'MASS MoCA', url: MOCA(154), group: 1, en: 'A black outlined square with a red horizontal line from the midpoint of the left side toward the middle of the right side.', note: '“향해”라고만 적혀 있어요. 얼마나 갈지는 #159를 따라 절반 조금 넘게로 잡았어요.',
+      score: [{ id: 'a', t: 'toward', color: 'red', hand: '', pts: [W, R], len: { k: .53 } }] },
+    { id: 'w160', name: '월 드로잉 #160', year: 1973, medium: '빨강과 검정 크레용', from: 'MASS MoCA', url: MOCA(160), group: 1, note: '두 대각선이 꼭짓점 사이 축의 한가운데에 놓여요. 길이는 원문에서 확인하지 못해 절반으로 잡았어요.',
+      score: [{ id: 'a', t: 'axis', color: 'red', hand: '', pts: [TL, BR], k: .5 }, { id: 'b', t: 'axis', color: 'red', hand: '', pts: [BL, TR], k: .5 }] },
+    { id: 'w164', name: '월 드로잉 #164', year: 1973, medium: '빨강과 검정 크레용', from: 'MASS MoCA', url: MOCA(164), group: 1, note: '수평선과 대각선이 각자의 축 한가운데에 놓여요. 길이는 절반으로 잡았어요.',
+      score: [{ id: 'a', t: 'axis', color: 'red', hand: '', pts: [W, R], k: .5 }, { id: 'b', t: 'axis', color: 'red', hand: '', pts: [BL, TR], k: .5 }] },
+    { id: 'oct29', name: '10월 29일의 드로잉', year: 1973, medium: '종이에 펜', from: 'Hammer Museum', url: 'https://collections.hammer.ucla.edu/artwork/AH.2017.53.2', group: 1, note: '두 중간 지점을 잇는 선 하나가 작품 전체예요.',
+      score: [ln('a', 'black', M(C, BL), M(C, TR))] },
+    { id: 'w51', name: '월 드로잉 #51', year: 1970, medium: '파란 먹줄', from: 'MASS MoCA', url: MOCA(51), group: 1, en: 'All architectural points connected by straight lines.', note: '원작은 문, 창, 콘센트 같은 건축의 모든 지점을 이어요. 빈 정사각형에는 기준점 아홉 개가 있어요.',
+      score: [{ id: 'a', t: 'net', color: 'blue', hand: '', set: 'nine', n: 10, seed: 1 }] },
+    { id: 'w118', name: '월 드로잉 #118', year: 1971, medium: '검정 연필', from: 'Art Institute of Chicago', url: 'https://www.artic.edu/artworks/196148/wall-drawing-118-50-randomly-placed-points-connected-by-straight-lines', group: 1, en: '50 randomly placed points connected by straight lines', note: '점의 자리는 그리는 사람이 정해요. 고를 때마다 다시 흩뿌려져요.',
+      score: [{ id: 'a', t: 'net', color: 'pencil', hand: '', set: 'rand', n: 50, seed: 7 }] },
+    { id: 'w46', name: '월 드로잉 #46', year: 1970, medium: '검정 연필', from: 'MASS MoCA', url: MOCA(46), group: 1, en: 'Vertical lines, not straight, not touching, covering the wall evenly.',
+      score: [{ id: 'a', t: 'hatch', color: 'pencil', hand: 'wobbly', area: 'all', dirs: 'v', n: 32 }] },
+    { id: 'w56', name: '월 드로잉 #56', year: 1970, medium: '검정 연필', from: 'MASS MoCA', url: MOCA(56), group: 1, note: '네 칸을 지나며 선의 방향이 하나씩 겹쳐져요. 방향이 쌓이는 순서는 제 해석이에요.',
+      score: ['tl:v', 'tr:vh', 'bl:vhu', 'br:vhud'].map((q, i) => ({ id: 'abcd'[i], t: 'hatch', color: 'pencil', hand: '', area: q.split(':')[0], dirs: q.split(':')[1], n: 32 })) },
+    { id: 'w130', name: '월 드로잉 #130', year: 1972, medium: '검정 연필', from: 'MASS MoCA', url: MOCA(130), group: 1, en: 'Grid and arcs from four corners.', note: '간격은 원문에 없어서 제가 정했어요.',
+      score: [{ id: 'a', t: 'grid', color: 'pencil', hand: '', n: 16 }, { id: 'b', t: 'arcs', color: 'pencil', hand: '', set: 'corners', n: 16 }] },
+    { id: 'w138', name: '월 드로잉 #138', year: 1972, medium: '검정 연필', from: 'MASS MoCA', url: MOCA(138), group: 1, en: 'Circles and arcs from the midpoints of four sides.', note: '간격은 원문에 없어서 제가 정했어요.',
+      score: [{ id: 'a', t: 'arcs', color: 'pencil', hand: '', set: 'sides', n: 16 }] },
+    { id: 'rby', name: '빨간 선, 파란 선, 노란 선', year: 1975, medium: '드로잉', from: 'New Britain Museum', url: 'https://ink.nbmaa.org/objects/8077/a-point-located-at-the-center-of-the-page', group: 1, en: 'Red Lines from the Midpoint of the Left Side. Blue Lines from the Midpoint of the Right Side. Yellow Lines from the Center', note: '제목이 곧 지시문이에요. 선의 수와 끝나는 점은 제 해석이에요.',
+      score: [['red', W], ['blue', R], ['yellow', C]].map(([color, p], i) => ({ id: 'abc'[i], t: 'rays', color, hand: '', pts: [p], n: 24, seed: 11 + i })) },
+    { id: 'llc', name: '꼭짓점에서 지점들로', year: null, medium: '드로잉', from: 'New Britain Museum', url: 'https://ink.nbmaa.org/objects/8077/a-point-located-at-the-center-of-the-page', group: 1, en: 'Lines from Lower Left Corner of the Page to Specific Points', note: '선의 수와 끝나는 점은 제 해석이에요.',
+      score: [{ id: 'a', t: 'rays', color: 'black', hand: '', pts: [BL], n: 24, seed: 5 }] },
+    { id: 'w289', name: '월 드로잉 #289', year: 1976, medium: '검은 벽에 흰 크레용, 연필 격자', from: 'MASS MoCA', url: MOCA(289), group: 1, wall: 'black', note: '네 번째 벽이에요. 중심에서 24개, 네 변의 중점과 네 꼭짓점에서 12개씩 선이 나와요. 끝나는 점은 그리는 사람이 정해요.',
+      score: [{ id: 'a', t: 'grid', color: 'pencil', hand: '', n: 16 }, { id: 'b', t: 'rays', color: 'white', hand: '', pts: [C], n: 24, seed: 2 }, { id: 'c', t: 'rays', color: 'white', hand: '', pts: [T], set: 'sides', n: 12, seed: 3 }, { id: 'd', t: 'rays', color: 'white', hand: '', pts: [TL], set: 'corners', n: 12, seed: 4 }] },
+    { id: 'w295', name: '월 드로잉 #295', year: 1976, medium: '검은 벽에 흰 크레용', from: 'MASS MoCA', url: MOCA(295), group: 1, wall: 'black', en: 'Six white geometric figures (outlines) superimposed on a black wall.', note: '원, 정사각형, 삼각형, 직사각형, 사다리꼴, 평행사변형이 겹쳐요. 크기와 자리는 제 해석이에요.',
+      score: [{ id: 'a', t: 'circle', color: 'white', hand: '', c: C, r: M(C, T) }, ...[['quad', .5, .5], ['tri', .5, .5], ['quad', .75, .25]].map(([shape, w, h], i) => ({ id: 'bcd'[i], t: 'box', shape, color: 'white', hand: '', c: C, w, h })), ...[[[.375, .375], [.625, .375], [.875, .625], [.125, .625]], [[.375, .375], [.875, .375], [.625, .625], [.125, .625]]]
+        .map((p, i) => ({ id: 'ef'[i], t: 'poly', color: 'white', hand: '', pts: p.map(q => pt(...q)) }))] }
+  ];
+
+  const api = { isAid, WORKS, SETS, tokens, sentence, choices, vary, convert, handles, remove, refs, at, put, DIA, near };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.Explore = api;
+})(typeof window === 'object' ? window : globalThis);
+
+</script><script>
+/* 같은 그림을 읽는 다른 두 목소리: 코드와 영어 시.
+   코드는 그림 전체를 담아서, decode(encode(그림))이 같은 그림이 된다. 화면과 무관하다.
+
+   wall white
+   a = red toward(↙, ↗, 0.53)
+   b = blue thick circle(·, (·~↗))
+   c = black line(a*b, b.center)
+
+   점: ↖ ↑ ↗ ← · → ↙ ↓ ↘ / (점~점) 중간 / a*b 교차점, a*b#1 두 번째 교차점 / a.start a.end a.center / a.rim(점) 둘레 / eq(점,점,점) */
+(function (root) {
+  'use strict';
+  const node = typeof module === 'object' && module.exports;
+  const L = node ? require('./core.js') : root.LeWitt, X = node ? require('./explore.js') : root.Explore;
+  const ARROW = { TL: '↖', T: '↑', TR: '↗', L: '←', C: '·', R: '→', BL: '↙', B: '↓', BR: '↘' };
+  const FROM = Object.fromEntries(Object.entries(ARROW).map(([k, v]) => [v, k]));
+  const HAND = { '': '', thick: 'thick', wobbly: 'wobbly', broken: 'broken' };
+  const at = X.at;
+  const nameAt = i => (i > 25 ? nameAt(Math.floor(i / 26) - 1) : '') + 'abcdefghijklmnopqrstuvwxyz'[i % 26];
+  const nameOf = (id, score) => nameAt(score.findIndex(f => f.id === id));
+  function number(v) { // 되읽었을 때 정확히 같은 값이 되는 가장 짧은 표기
+    for (const d of [1, 2, 3, 4, 5, 6, 8]) { const n = Math.round(v * d); if (n / d === v) return d === 1 ? String(n) : n + '/' + d; }
+    return String(v);
+  }
+
+  // ---------- 코드 쓰기 ----------
+  function codePoint(p, score, path) {
+    const me = text => ({ slot: 'point', path, text }), sub = k => codePoint(p[k], score, [...path, k]), N = id => nameOf(id, score);
+    switch (p.t) {
+      case 'base': return [me(ARROW[p.key])];
+      case 'mid': return ['(', ...sub('a'), me('~'), ...sub('b'), ')'];
+      case 'cross': return [me(`${N(p.f)}*${N(p.g)}${p.n ? '#' + p.n : ''}`)];
+      case 'end': return [me(N(p.f) + (p.e ? '.end' : '.start'))];
+      case 'center': return [me(N(p.f) + '.center')];
+      case 'rim': return [me(N(p.f) + '.rim'), '(', ...sub('p'), ')'];
+      case 'eq': return [me('eq'), '(', ...sub('a'), ', ', ...sub('b'), ', ', ...sub('c'), ')'];
+    }
+    return ['?'];
+  }
+  function code(f, score) {
+    const out = [nameOf(f.id, score) + ' = '], args = [], w = (slot, text, path) => ({ slot, text, path });
+    const pt = (...path) => args.push(codePoint(at(f, path), score, path));
+    const len = slot => args.push(f.len.sum ? [w(slot, 'sum', ['len'])] : f.len.a ? [w(slot, 'dist', ['len']), '(', ...codePoint(f.len.a, score, ['len', 'a']), ', ', ...codePoint(f.len.b, score, ['len', 'b']), ')'] : [w(slot, number(f.len.k), ['len'])]);
+    const n = () => args.push([w('count', String(f.n), ['n'])]), k = () => args.push([w('ratio', number(f.k), ['k'])]), seed = () => args.push(['~' + f.seed]);
+    let kind = f.t;
+    if (f.pts && !['rays'].includes(f.t)) f.pts.forEach((_, i) => pt('pts', i));
+    switch (f.t) {
+      case 'path': kind = 'curve'; break;
+      case 'poly': kind = 'join'; break;
+      case 'circle': pt('c'); pt('r'); break;
+      case 'disc': pt('c'); len('dia'); break;
+      case 'toward': len('len'); break;
+      case 'axis': case 'rect': case 'para': case 'trap': k(); break;
+      case 'sqax': kind = 'square'; len('side'); break;
+      case 'box': kind = f.shape === 'tri' ? 'triangle' : 'box'; pt('c'); args.push([w('size', number(f.w), ['w'])], [w('size', number(f.h), ['h'])]); break;
+      case 'net': args.push([w('set', f.set === 'rand' ? 'random' : f.set, ['set'])]); if (f.set === 'rand') { n(); seed(); } break;
+      case 'rays': if (f.set) args.push([w('set', f.set, ['set'])]); else pt('pts', 0); n(); seed(); break;
+      case 'arcs': args.push([w('set', f.set, ['set'])]); n(); break;
+      case 'grid': n(); break;
+      case 'hatch': args.push([w('area', f.area, ['area'])], [w('dirs', f.dirs, ['dirs'])]); n(); break;
+    }
+    out.push(w('look', f.color, ['color']), ' ');
+    if (f.hand) out.push(w('look', HAND[f.hand], ['hand']), ' ');
+    out.push(w('kind', kind, ['t']), '(');
+    args.forEach((a, i) => out.push(...(i ? [', '] : []), ...a));
+    out.push(')');
+    return out;
+  }
+  const encode = (score, wall, name) => [...(name ? ['// ' + name] : []), 'wall ' + wall, ...score.map(f => code(f, score).map(t => t.text ?? t).join(''))].join('\n');
+
+  // ---------- 코드 읽기 ----------
+  // 붙여넣은 글은 믿지 않는다: 아는 말, 앞선 이름, 범위 안의 숫자만 받는다
+  const looks = text => /^[ \t]*[a-z]{1,2}[ \t]*=[ \t]*(red|yellow|blue|black|white|pencil)\b/m.test(text);
+  function decode(text) {
+    const score = [], names = new Map(); let wall = 'white', row = 0, name = null;
+    text = String(text).match(/const CODE = `([^`]*)`/)?.[1] ?? String(text); // p5.js 스케치를 통째로 붙여넣어도 읽는다
+    const lines = text.slice(0, 60000).replace(/[\uFE0E\uFE0F\u200B]/g, '').split(/\r?\n/);
+    for (const raw of lines) {
+      row++;
+      const s = raw.trim(); if (!s) continue;
+      if (s.startsWith('//')) { if (!name && !score.length) name = s.slice(2).trim().slice(0, 80) || null; continue; } // 첫 주석은 작품명
+      const fail = why => { const e = new Error(`${row}번째 줄: ${why}`); e.line = row; throw e; };
+      const m = s.match(/^wall\s+(white|black)$/); if (m) { wall = m[1]; continue; }
+      const h = s.match(/^([a-z]{1,2})\s*=\s*(red|yellow|blue|black|white|pencil)\s+(?:(thick|wobbly|broken)\s+)?([a-z]+)\s*\(/);
+      if (!h) fail('읽을 수 없는 문장이에요.');
+      if (score.length >= 200) fail('도형은 200개까지 읽을 수 있어요.');
+      if (names.has(h[1])) fail(`${h[1]}가 두 번 나와요.`);
+      let i = h[0].length, depth = 0;
+      const ws = () => { while (s[i] === ' ' || s[i] === '\t') i++; };
+      const eat = c => { ws(); if (s[i] !== c) fail(`'${c}'가 있어야 해요.`); i++; };
+      const word = () => { ws(); const q = s.slice(i).match(/^[a-z]+/); if (!q) return ''; i += q[0].length; return q[0]; };
+      const next = () => { ws(); return s[i]; };
+      const num = (lo, hi) => {
+        ws(); const q = s.slice(i).match(/^(\d+(?:\.\d+)?(?:e-?\d+)?)(?:\/(\d+))?/); if (!q) fail('숫자가 있어야 해요.');
+        i += q[0].length; const v = q[2] ? +q[1] / +q[2] : +q[1]; if (!(v >= lo && v <= hi)) fail(`${q[0]}는 쓸 수 없는 크기예요.`); return v;
+      };
+      const int = (lo, hi) => { const v = num(lo, hi); if (!Number.isInteger(v)) fail('정수여야 해요.'); return v; };
+      const ref = n => names.get(n) || fail(`${n}가 아직 그려지지 않았어요.`);
+      const point = () => {
+        if (++depth > 30) fail('너무 깊게 겹쳤어요.');
+        let p; const c = next();
+        if (FROM[c]) { i++; p = L.base(FROM[c]); }
+        else if (c === '(') { i++; const a = point(); eat('~'); const b = point(); eat(')'); p = L.mid(a, b); }
+        else {
+          const w = word(); if (!w) fail('점이 있어야 해요.');
+          if (w === 'eq') { eat('('); const a = point(); eat(','); const b = point(); eat(','); const d = point(); eat(')'); p = { t: 'eq', a, b, c: d }; }
+          else if (s[i] === '*') { i++; const g = word(); let n = 0; if (s[i] === '#') { i++; n = int(0, 200); } p = { t: 'cross', f: ref(w), g: ref(g), n }; }
+          else if (s[i] === '.') {
+            i++; const q = word(), f = ref(w);
+            if (q === 'start' || q === 'end') p = { t: 'end', f, e: q === 'end' ? 1 : 0 };
+            else if (q === 'center') p = { t: 'center', f };
+            else if (q === 'rim') { eat('('); p = { t: 'rim', f, p: point() }; eat(')'); } else fail(`.${q}는 모르는 말이에요.`);
+          } else fail(`${w}는 모르는 점이에요.`);
+        }
+        depth--; return p;
+      };
+      const pts = n => { const r = []; for (let k = 0; k < n; k++) { if (k) eat(','); r.push(point()); } return r; };
+      const len = sum => { eat(','); ws(); if (/[a-z]/.test(s[i])) { const w = word(); if (w === 'sum' && sum) return { sum: true }; if (w !== 'dist') fail(`${w}는 모르는 길이예요.`); eat('('); const [a, b] = pts(2); eat(')'); return { a, b }; } return { k: num(.001, 10) }; };
+      const one = ok => { const w = word(); if (!ok.includes(w)) fail(`${w || '빈칸'}은(는) 쓸 수 없는 말이에요.`); return w; };
+      const more = fn => { eat(','); return fn(); }, seed = () => { eat('~'); return int(0, 4294967295); };
+      const list = max => { const r = [point()]; while (next() === ',') { i++; r.push(point()); if (r.length > max) fail('점이 너무 많아요.'); } return r; };
+      const f = { id: 'p' + score.length + L.newId(), t: h[4], color: h[2], hand: h[3] || '' };
+      switch (h[4]) {
+        case 'line': f.pts = pts(2); break;
+        case 'curve': f.t = 'path'; f.pts = list(12); break;
+        case 'join': f.t = 'poly'; f.pts = list(12); if (f.pts.length < 3) fail('점이 셋 넘게 있어야 해요.'); break;
+        case 'toward': f.pts = pts(2); f.len = len(); break;
+        case 'axis': case 'rect': f.pts = pts(2); f.k = more(() => num(.001, 10)); break;
+        case 'para': case 'trap': f.pts = pts(3); f.k = more(() => num(.001, 10)); break;
+        case 'square': f.t = 'sqax'; f.pts = pts(2); f.len = len(true); break;
+        case 'circle': [f.c, f.r] = pts(2); break;
+        case 'disc': f.c = point(); f.len = len(); break;
+        case 'triangle': case 'box': f.shape = h[4] === 'box' ? 'quad' : 'tri'; f.t = 'box'; f.c = point(); f.w = more(() => num(.001, 4)); f.h = more(() => num(.001, 4)); break;
+        case 'net': f.set = one(['random', 'corners', 'sides', 'nine', 'center']); f.n = 10; f.seed = 1; if (f.set === 'random') { f.set = 'rand'; f.n = more(() => int(2, 80)); f.seed = more(seed); } break;
+        case 'rays': f.pts = [L.base('C')]; ws(); { const q = s.slice(i).match(/^(corners|sides|nine)\b/); if (q) { i += q[0].length; f.set = q[0]; } else f.pts = pts(1); } f.n = more(() => int(1, 100)); f.seed = more(seed); break;
+        case 'arcs': f.set = one(['corners', 'sides', 'nine', 'center']); f.n = more(() => int(1, 64)); break;
+        case 'grid': f.n = int(1, 64); break;
+        case 'hatch': f.area = one(['all', 'tl', 'tr', 'bl', 'br', 'left', 'right', 'top', 'bottom', 'mid']); f.dirs = more(() => one(['v', 'h', 'u', 'd', 'vh', 'ud', 'vhu', 'vhud'])); f.n = more(() => int(1, 100)); break;
+        default: fail(`${h[4]}는 모르는 도형이에요.`);
+      }
+      eat(')'); ws(); if (i < s.length) fail('줄 끝에 남은 글이 있어요.');
+      names.set(h[1], f.id); score.push(f);
+    }
+    if (!score.length) throw new Error('그릴 문장이 없어요.');
+    return { score, wall, name };
+  }
+
+  // ---------- 영어 시 ----------
+  const PLACE = { TL: 'the upper left', T: 'the top', TR: 'the upper right', L: 'the left', C: 'the center', R: 'the right', BL: 'the lower left', B: 'the bottom', BR: 'the lower right' };
+  const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+  const LEN = { .25: 'only a quarter of the way', .5: 'only half of the way', .53: 'a little past halfway', .75: 'most of the way', 1: 'all the way' };
+  const near = (o, v) => o[Object.keys(o).reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a)];
+  const PART = { .125: 'an eighth', .1666: 'a sixth', .25: 'a quarter', .3333: 'a third', .375: 'three eighths', .5: 'half', .625: 'five eighths', .6666: 'two thirds', .75: 'three quarters', .875: 'seven eighths', 1: 'the whole' };
+  const TIMES = { .25: 'a quarter', .4: 'two fifths', .5: 'half', .6666: 'two thirds', 1: 'once', 1.5: 'one and a half times', 2: 'twice', 2.5: 'two and a half times' };
+  const SET = { corners: 'the four corners', sides: 'the four sides', nine: 'all nine points', center: 'the center' };
+  const AREA = { all: 'the whole square', tl: 'the upper left', tr: 'the upper right', bl: 'the lower left', br: 'the lower right', left: 'the left half', right: 'the right half', top: 'the top half', bottom: 'the bottom half', mid: 'the middle' };
+  const DIR = { v: 'vertical', h: 'horizontal', u: 'rising', d: 'falling', vh: 'vertical and horizontal', ud: 'rising and falling', vhu: 'vertical, horizontal and rising', vhud: 'in all four directions' };
+  const COLOR = { red: 'red', yellow: 'yellow', blue: 'blue', black: 'black', white: 'white', pencil: 'pencil' };
+  const TOUCH = { '': '', thick: 'thick', wobbly: 'not straight', broken: 'broken' };
+  const noun = f => ({ path: 'curve', circle: 'circle', disc: 'circle', rect: 'rectangle', para: 'parallelogram', trap: 'trapezoid', sqax: 'square', net: 'lines', rays: 'lines', arcs: 'circles and arcs', grid: 'grid', hatch: 'lines' })[f.t]
+    || (f.t === 'box' ? (f.shape === 'tri' ? 'triangle' : f.w === f.h ? 'square' : 'rectangle') : f.t === 'poly' ? ({ 3: 'triangle', 4: 'four-sided figure' }[f.pts.length] || 'polygon') : 'line');
+  function called(id, before) {
+    const f = before.find(g => g.id === id); if (!f) return 'something gone';
+    const n = COLOR[f.color] + ' ' + noun(f), same = before.filter(g => COLOR[g.color] + ' ' + noun(g) === n);
+    return 'the ' + (same.length > 1 ? (ORD[same.indexOf(f)] || 'last') + ' ' : '') + n;
+  }
+  function place(p, before) {
+    const N = id => called(id, before), verb = id => /(s|arcs)$/.test(N(id)) ? '' : 's';
+    switch (p.t) {
+      case 'base': return PLACE[p.key];
+      case 'end': return `where ${N(p.f)} ${p.e ? 'end' : 'begin'}${verb(p.f)}`;
+      case 'center': return 'the center of ' + N(p.f);
+      case 'rim': return 'the edge of ' + N(p.f);
+      case 'eq': return 'a point equally far from three points';
+      case 'cross': {
+        const f = before.find(g => g.id === p.f), g = before.find(q => q.id === p.g), all = f && g ? L.crossings(f, g, before) : [];
+        const which = all.length < 2 ? '' : all.length === 2 ? (Math.abs(all[0].y - all[1].y) <= .02 ? [' on the left', ' on the right'] : [' above', ' below'])[p.n] || '' : ` for the ${ORD[p.n] || 'last'} time`;
+        return `where ${N(p.f)} meet${verb(p.f)} ${N(p.g)}${which}`;
+      }
+    }
+    if (p.a.t === 'center' && p.b.t === 'rim' && p.a.f === p.b.f) return `halfway between the center and the edge of ${N(p.a.f)}`;
+    if (p.a.t !== 'mid' && p.b.t !== 'mid') return `halfway between ${place(p.a, before)} and ${place(p.b, before)}`;
+    const leaves = q => q.t === 'mid' ? [...leaves(q.a), ...leaves(q.b)] : [place(q, before)], all = [...new Set(leaves(p))].sort((a, b) => a.length - b.length).slice(0, 3);
+    return all.length === 1 ? all[0] : `somewhere between ${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}`;
+  }
+  // 토큰 {br:x}는 새 행. x는 그 행이 말하는 점의 가로 위치(0..1)로, 행이 그림 속 자리만큼 들여써진다
+  function verse(f, score) {
+    const i = score.findIndex(g => g.id === f.id), before = i < 0 ? score : score.slice(0, i), out = [];
+    const w = (slot, text, path) => out.push({ slot, text, path }), add = t => out.push(t);
+    const x = p => { const q = L.resolve(p, score); return q ? Math.min(1, Math.max(0, q.x)) : .5; };
+    let was = 0; const br = v => { was = v ?? was; add({ br: was }); };
+    const pt = (lead, ...path) => { const p = at(f, path); br(x(p)); add(lead + ' '); w('point', place(p, before), path); };
+    const many = ['net', 'rays', 'arcs', 'hatch'].includes(f.t);
+    if (f.t === 'rays') { w('count', String(f.n), ['n']); add(' '); } else if (!many) add('a ');
+    if (f.hand) { w('look', TOUCH[f.hand], ['hand']); add(' '); }
+    w('look', COLOR[f.color], ['color']); add(' '); w('kind', noun(f), ['t']);
+    switch (f.t) {
+      case 'line': pt('from', 'pts', 0); pt('to', 'pts', 1); break;
+      case 'path': f.pts.forEach((_, k) => pt(k === 0 ? 'from' : k === f.pts.length - 1 ? 'to' : k === 1 ? 'through' : 'and', 'pts', k)); break;
+      case 'toward': pt('from', 'pts', 0); pt('toward', 'pts', 1); br(.5); w('len', f.len.a ? 'as far as two other points are apart' : near(LEN, f.len.k), ['len']); break;
+      case 'axis': pt('lying between', 'pts', 0); pt('and', 'pts', 1); br(.5); w('ratio', near(TIMES, f.k), ['k']); add(' as long'); break;
+      case 'circle': pt('around', 'c'); pt('touching', 'r'); break;
+      case 'disc': pt('around', 'c'); br(); if (f.len.a) w('dia', 'as wide as two points are apart', ['len']); else { w('dia', near(PART, f.len.k), ['len']); add(' of the square wide'); } break;
+      case 'poly': f.pts.forEach((_, k) => pt(k ? 'and' : 'joining', 'pts', k)); break;
+      case 'box': pt('resting at', 'c'); br(); w('size', near(PART, f.w), ['w']); add(' of the square wide'); br(); w('size', near(PART, f.h), ['h']); add(' of the square high'); break;
+      case 'rect': case 'para': case 'trap': pt('one side from', 'pts', 0); pt('to', 'pts', 1); br(); add('the next '); w('ratio', near(TIMES, f.k), ['k']); add(' as long'); break;
+      case 'sqax': pt('one side between', 'pts', 0); pt('and', 'pts', 1); br(); if (f.len.sum) w('side', 'half as long as every line before it', ['len']); else { w('side', near(PART, f.len.k), ['len']); add(' of the square wide'); } break;
+      case 'net': br(.3); add('joining '); if (f.set === 'rand') { w('count', String(f.n), ['n']); add(' '); w('set', 'random points', ['set']); } else w('set', SET[f.set], ['set']); br(.6); add('each to every other'); break;
+      case 'rays': if (f.set) { br(.5); add('leaving '); w('set', 'each of ' + SET[f.set], ['set']); } else pt('leaving', 'pts', 0); break;
+      case 'arcs': br(.3); add('spreading from '); w('set', SET[f.set], ['set']); br(.6); w('count', String(f.n), ['n']); add(' to a side'); break;
+      case 'grid': br(.5); w('count', String(f.n), ['n']); add(' by ' + f.n); break;
+      case 'hatch': { const [cx] = { left: [0], tl: [0], bl: [0], right: [.6], tr: [.6], br: [.6] }[f.area] || [.3]; br(cx); w('dirs', DIR[f.dirs], ['dirs']); br(cx); add('covering '); w('area', AREA[f.area], ['area']); br(cx); w('count', String(f.n), ['n']); add(' to a side'); break; }
+    }
+    return out;
+  }
+  const spaces = 22;
+  const verseText = (f, score) => verse(f, score).map(t => t.br != null ? '\n' + ' '.repeat(Math.round(t.br * spaces)) : t.text ?? t).join('');
+
+  // 메뉴에 나오는 한국어를 영어로
+  const EN = { 곧은: 'straight', 굵은: 'thick', '곧지 않은': 'not straight', 끊어진: 'broken', 빨간: 'red', 노란: 'yellow', 파란: 'blue', 검은: 'black', 흰: 'white', 연필: 'pencil',
+    선: 'line', '향하는 선': 'line toward', '축 위의 선': 'line between', 곡선: 'curve', 원: 'circle', 삼각형: 'triangle', 사각형: 'box', 직사각형: 'rectangle', 평행사변형: 'parallelogram', 사다리꼴: 'trapezoid', '퍼지는 선들': 'lines leaving', '모두 잇는 선들': 'lines joining', '원과 호': 'circles and arcs', 격자: 'grid', '채우는 선들': 'lines covering',
+    반의반만: 'a quarter', 절반만: 'half', '절반을 조금 넘게': 'a little past halfway', '4분의 3만': 'most of the way', 끝까지: 'all the way', '두 점 사이 거리만큼': 'as far as two points', '두 점 사이 거리와 같게': 'as wide as two points', '앞선 선들을 합한 길이의 절반': 'half of every line before',
+    '8분의 1': 'an eighth', '6분의 1': 'a sixth', '4분의 1': 'a quarter', '3분의 1': 'a third', '8분의 3': 'three eighths', '5분의 2': 'two fifths', 절반: 'half', '8분의 5': 'five eighths', '3분의 2': 'two thirds', '4분의 3': 'three quarters', '8분의 7': 'seven eighths', 전체: 'the whole', '한 배': 'once', '한 배 반': 'one and a half', '두 배': 'twice', '두 배 반': 'two and a half',
+    '네 꼭짓점': 'the four corners', '네 변의 중점': 'the four sides', '아홉 개의 기준점': 'all nine points', '무작위로 찍은 점': 'random points', '한 점에서만': 'one point only', '네 꼭짓점 모두에서': 'the four corners', '네 변의 중점 모두에서': 'the four sides',
+    '정사각형 전체': 'the whole square', '왼쪽 위 칸': 'upper left', '오른쪽 위 칸': 'upper right', '왼쪽 아래 칸': 'lower left', '오른쪽 아래 칸': 'lower right', '왼쪽 절반': 'left half', '오른쪽 절반': 'right half', '위쪽 절반': 'top half', '아래쪽 절반': 'bottom half', '가운데 칸': 'the middle',
+    수직선: 'vertical', 수평선: 'horizontal', '오르는 대각선': 'rising', '내리는 대각선': 'falling', '수직선과 수평선': 'vertical and horizontal', '두 방향의 대각선': 'rising and falling', '수직선과 수평선과 오르는 대각선': 'vertical, horizontal, rising', '네 방향의 선': 'all four directions',
+    '왼쪽 위': 'the upper left', 위: 'the top', '오른쪽 위': 'the upper right', 왼쪽: 'the left', 중심: 'the center', 오른쪽: 'the right', '왼쪽 아래': 'the lower left', 아래: 'the bottom', '오른쪽 아래': 'the lower right', '중심 쪽으로 절반 옮기기': 'halfway to the center', '위 쪽으로 절반 옮기기': 'halfway to the top' };
+
+  // 네 가지 목소리를 하나로: 'short' | 'long' | 'en' | 'code'
+  const tokens = (f, score, mode) => mode === 'en' ? verse(f, score) : mode === 'code' ? code(f, score) : X.tokens(f, score, mode === 'short');
+  const sentence = (f, score, mode) => mode === 'en' ? verseText(f, score) : tokens(f, score, mode).map(t => t.text ?? t).join('');
+  function choices(f, tok, score, wall, mode) {
+    const list = X.choices(f, tok, score, wall, mode !== 'long'); if (mode !== 'en' && mode !== 'code') return list;
+    const i = score.findIndex(g => g.id === f.id), before = score.slice(0, i);
+    return list.map(c => {
+      let text = EN[c.text] || c.text;
+      if (tok.slot === 'point' && c.row !== 2) { const p = at(c.fig, tok.path); text = mode === 'code' ? codePoint(p, score, []).map(t => t.text ?? t).join('') : c.grid ? text : place(p, before); }
+      return { ...c, text };
+    });
+  }
+  function vary(score, wall, mode) {
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    for (let k = 0; k < 80; k++) {
+      const i = Math.floor(Math.random() * score.length), f = score[i], ts = tokens(f, score, mode).filter(t => t.slot && !(t.slot === 'kind' && Math.random() < .8)); if (!ts.length) continue;
+      const tok = pick(ts), c = choices(f, tok, score, wall, mode).filter(o => !o.on); if (!c.length) continue;
+      const fig = pick(c).fig, next = score.map((g, j) => j === i ? fig : g);
+      if (next.every(g => L.geometry(g, next) || !L.geometry(g, score))) return { score: next, id: f.id };
+    }
+    return null;
+  }
+
+  const api = { encode, decode, looks, tokens, sentence, choices, vary, nameOf, spaces };
+  if (node) module.exports = api;
+  root.Voices = api;
+})(typeof window === 'object' ? window : globalThis);
+
+</script><script>
+// p5/build.mjs가 만든 파일. 직접 고치지 않는다.
+window.LeWittEngine = "var LeWitt=(()=>{var Ct=Object.defineProperty;var de=Object.getOwnPropertyDescriptor;var fe=Object.getOwnPropertyNames;var ye=Object.prototype.hasOwnProperty;var Xt=(t,n)=>{for(var e in n)Ct(t,e,{get:n[e],enumerable:!0})},me=(t,n,e,s)=>{if(n&&typeof n==\"object\"||typeof n==\"function\")for(let r of fe(n))!ye.call(t,r)&&\nr!==e&&Ct(t,r,{get:()=>n[r],enumerable:!(s=de(n,r))||s.enumerable});return t};var xe=t=>me(Ct({},\"__esModule\",{value:!0}),t);var Ee={};Xt(Ee,{start:()=>je});var gt={};Xt(gt,{BASE:()=>st,COLORS:()=>jt,FIG:()=>K,POINT:()=>ft,base:()=>it,buildIndex:()=>mt,crossings:()=>yt,dist:()=>v,figureName:()=>Yt,geometry:()=>z,josa:()=>dt,\nlocate:()=>xt,mid:()=>ct,newId:()=>bt,pointText:()=>Gt,resolve:()=>E});var st={C:[.5,.5,\"정사각형의 중심\",\"the center of the square\"],TL:[0,0,\"좌측 상단 꼭짓점\",\n\"the upper left corner\"],TR:[1,0,\"우측 상단 꼭짓점\",\"the upper right corner\"],BL:[0,1,\"좌측 하단 꼭짓점\",\"the lower left corner\"],BR:[1,1,\"우측 하단 꼭\\\n짓점\",\"the lower right corner\"],T:[.5,0,\"상단 변의 중점\",\"the midpoint of the top side\"],R:[1,.5,\"우측 변의 중점\",\"the midpoint of the right side\"],\nB:[.5,1,\"하단 변의 중점\",\"the midpoint of the bottom side\"],L:[0,.5,\"좌측 변의 중점\",\"the midpoint of the left side\"]},jt={black:[\"검은\",\"black\"],\nwhite:[\"흰\",\"white\"],pencil:[\"연필\",\"pencil\"],red:[\"빨간\",\"red\"],yellow:[\"노란\",\"yellow\"],blue:[\"파란\",\"blue\"]};var C=1e-6,rt=.004,K={},ft={},it=t=>({t:\"base\",key:t}),ct=(t,n)=>({t:\"mid\",a:t,b:n}),v=(t,n)=>Math.hypot(t.x-n.x,t.y-n.y),ot=(t,n)=>t.find(e=>e.id===n);function E(t,n){\nif(ft[t.t])return ft[t.t].at(t,n);if(t.t===\"base\"){let s=st[t.key];return s?{x:s[0],y:s[1]}:null}if(t.t===\"mid\"){let s=E(t.a,n),r=E(t.b,n);return s&&r?{x:(s.x+r.\nx)/2,y:(s.y+r.y)/2}:null}if(t.t===\"cross\"){let s=ot(n,t.f),r=ot(n,t.g);return s&&r&&yt(s,r,n)[t.n]||null}let e=ot(n,t.f);if(!e)return null;if(t.t===\"center\")return e.\nc?E(e.c,n):null;if(t.t===\"end\"&&K[e.t]?.ends){let s=z(e,n);return s?s.poly[t.e?s.poly.length-1:0]:null}return t.t===\"end\"&&e.pts?E(t.e?e.pts[e.pts.length-1]:e.pts[0],\nn):null}var At=new WeakMap;function be(t){return At.has(t)||At.set(t,new Map),At.get(t)}function z(t,n){if(K[t.t])return K[t.t].geometry(t,n);let e=be(n);return e.\nhas(t)||e.set(t,ge(t,n)),e.get(t)}function ge(t,n){if(t.t===\"circle\"){let s=E(t.c,n),r=E(t.r,n);return s&&r&&v(s,r)>C?{circle:{x:s.x,y:s.y,r:v(s,r)}}:null}let e=t.\npts.map(s=>E(s,n));return e.length<2||e.some(s=>!s)?null:t.t===\"path\"?{poly:pe(e),closed:!1}:t.t===\"poly\"?{poly:[...e,e[0]],closed:!0}:{poly:e,closed:!1}}function pe(t,n=18){\nif(t.length<3)return t;let e=[t[0]],s=r=>Math.min(1,Math.max(0,r));for(let r=0;r<t.length-1;r++){let o=t[r-1]||t[r],a=t[r],h=t[r+1],c=t[r+2]||h;for(let u=1;u<=n;u++){\nlet l=u/n,f=d=>.5*(2*a[d]+(h[d]-o[d])*l+(2*o[d]-5*a[d]+4*h[d]-c[d])*l*l+(3*a[d]-o[d]-3*h[d]+c[d])*l*l*l);e.push({x:s(f(\"x\")),y:s(f(\"y\"))})}}return e}function we(t,n,e,s){\nlet r=n.x-t.x,o=n.y-t.y,a=s.x-e.x,h=s.y-e.y,c=r*h-o*a;if(Math.abs(c)<C*C)return[];let u=((e.x-t.x)*h-(e.y-t.y)*a)/c,l=((e.x-t.x)*o-(e.y-t.y)*r)/c;return u>=-C&&\nu<=1+C&&l>=-C&&l<=1+C?[{x:t.x+u*r,y:t.y+u*o}]:[]}function Dt(t,n,e){let s=n.x-t.x,r=n.y-t.y,o=t.x-e.x,a=t.y-e.y,h=s*s+r*r,c=2*(o*s+a*r),u=c*c-4*h*(o*o+a*a-e.r*e.\nr);return h<C*C||u<0?[]:[-1,1].map(l=>(-c+l*Math.sqrt(u))/(2*h)).filter(l=>l>=-C&&l<=1+C).map(l=>({x:t.x+l*s,y:t.y+l*r}))}function ke(t,n){let e=v(t,n);if(e<C||\ne>t.r+n.r||e<Math.abs(t.r-n.r))return[];let s=(t.r*t.r-n.r*n.r+e*e)/(2*e),r=Math.sqrt(Math.max(0,t.r*t.r-s*s)),o=t.x+s*(n.x-t.x)/e,a=t.y+s*(n.y-t.y)/e;return[1,\n-1].map(h=>({x:o+h*r*(n.y-t.y)/e,y:a-h*r*(n.x-t.x)/e}))}function yt(t,n,e){let s=z(t,e),r=z(n,e),o=[];if(!s||!r||s.many||r.many)return o;let a=c=>c.poly.slice(1).\nmap((u,l)=>[c.poly[l],u]),h=[];if(s.circle&&r.circle)h=ke(s.circle,r.circle);else if(s.circle)for(let c of a(r))h.push(...Dt(c[0],c[1],s.circle));else if(r.circle)\nfor(let c of a(s))h.push(...Dt(c[0],c[1],r.circle));else for(let c of a(s))for(let u of a(r))h.push(...we(c[0],c[1],u[0],u[1]));for(let c of h)c.x>-C&&c.x<1+C&&\nc.y>-C&&c.y<1+C&&!o.some(l=>v(c,l)<rt)&&o.push(c);return o.sort((c,u)=>Math.abs(c.y-u.y)>.02?c.y-u.y:c.x-u.x)}function $e(t,n=36){let e=Object.keys(st).map(o=>({\ndef:it(o),x:st[o][0],y:st[o][1],lv:0})),s=o=>{let a=E(o,t);return a&&!e.some(h=>v(a,h)<rt)?(e.push({def:o,x:a.x,y:a.y,lv:0}),1):0};for(let o of t)o.c?s({t:\"cent\\\ner\",f:o.id}):(K[o.t]?K[o.t].ends:o.t!==\"poly\")&&(s({t:\"end\",f:o.id,e:0}),s({t:\"end\",f:o.id,e:1}));let r=0;for(let o=t.length-1;o>0;o--){for(let a=o-1;a>=0;a--){let h=yt(\nt[a],t[o],t);for(let c=0;c<h.length&&r<n;c++)r+=s({t:\"cross\",f:t[a].id,g:t[o].id,n:c})}}return e}function Le(t){let n=new Map;for(let e=0;e<t.length;e++){for(let s=e+\n1;s<t.length;s++){let r=t[e],o=t[s],a=(r.x+o.x)/2,h=(r.y+o.y)/2,c=v(r,o),u=Math.round(a/rt)+\",\"+Math.round(h/rt),l=n.get(u);(!l||c<l.span-C)&&n.set(u,{def:ct(r.\ndef,o.def),x:a,y:h,lv:1,span:c})}}return[...n.values()].filter(e=>!t.some(s=>v(e,s)<rt))}var mt=t=>{let n=$e(t);return{named:n,mids:Le(n)}};function xt(t,n,e=2){\nlet{named:s,mids:r}=n,o=null,a=1/0,h=(l,f)=>{f<a-C&&(a=f,o=l)};for(let l of s)h(l,v(t,l)-.022);if(e>0)for(let l of r)h(l,v(t,l)-.008);let c=(l,f)=>{let d=null,N=1/0;\nfor(let I of f){let $=(I.x-l.x)**2+(I.y-l.y)**2;$<N&&(N=$,d=I)}return d},u=(l,f,d)=>{let N=null,I=1/0;for(let $ of f){let A=d({x:2*l.x-$.x,y:2*l.y-$.y});if(!A||\nv($,A)<rt)continue;let F={def:ct($.def,A.def),x:($.x+A.x)/2,y:($.y+A.y)/2,lv:A.lv+1},X=v(l,F)+v($,A)*.004;X<I&&(I=X,N=F)}return N};if(e>1){let l=u(t,s,f=>c(f,r));\nl&&h(l,v(t,l))}if(e>2){let l=u(t,s.slice(0,9),f=>u(f,s.slice(0,9),d=>c(d,r)));l&&h(l,v(t,l)+.008)}return o}function dt(t,n){let[e,s]=n.split(\"/\"),r=t.charCodeAt(\nt.length-1)-44032,o=r>=0&&r<11172?r%28:0;return t+(o&&!(n===\"으로/로\"&&o===8)?e:s)}var Ft=[\"\",\"첫\",\"두\",\"세\",\"네\",\"다섯\",\"여섯\",\"일곱\",\"여덟\",\"아홉\",\n\"열\"],Me=[\"\",\"first\",\"second\",\"third\",\"fourth\",\"fifth\",\"sixth\",\"seventh\",\"eighth\",\"ninth\",\"tenth\"],Wt=t=>(Ft[t]||t)+(Ft[t]?\" 번째\":\"번째\"),_t=t=>Me[t]||t+\"\\\nth\",Oe={3:[\"삼각형\",\"triangle\"],4:[\"사각형\",\"quadrilateral\"],5:[\"오각형\",\"pentagon\"],6:[\"육각형\",\"hexagon\"]};function Jt(t,n){let e=n===\"en\"?1:0,s=jt[t.\ncolor][e];return K[t.t]?s+\" \"+K[t.t].noun[e]:t.t===\"circle\"?s+(e?\" circle\":\" 원\"):t.t===\"path\"?e?`not straight ${s} line`:`곧지 않은 ${s} 선`:t.t===\"poly\"?\ns+\" \"+(Oe[t.pts.length]||[\"다각형\",\"polygon\"])[e]:s+(e?\" line\":\" 선\")}function Yt(t,n,e){let s=ot(n,t);if(!s)return e===\"en\"?\"a missing figure\":\"사라진 도형\";\nlet r=Jt(s,e),o=n.filter(h=>Jt(h,e)===r),a=o.indexOf(s)+1;return e===\"en\"?\"the \"+(o.length>1?_t(a)+\" \":\"\")+r:(o.length>1?Wt(a)+\" \":\"\")+r}function Gt(t,n,e){let s=e===\n\"en\",r=l=>Gt(l,n,e),o=l=>Yt(l,n,e);if(t.t===\"base\")return st[t.key][s?3:2];if(ft[t.t])return ft[t.t].text(t,n,e);if(t.t===\"mid\")return s?`a point halfway betwee\\\nn ${r(t.a)} and ${r(t.b)}`:`${dt(r(t.a),\"과/와\")} ${r(t.b)}의 중간 지점`;if(t.t===\"center\")return s?`the center of ${o(t.f)}`:`${o(t.f)}의 중심`;if(t.\nt===\"end\")return s?`the point where ${o(t.f)} ${t.e?\"ends\":\"starts\"}`:`${dt(o(t.f),\"이/가\")} ${t.e?\"끝나는\":\"시작되는\"} 지점`;let a=ot(n,t.f),h=ot(n,\nt.g),c=a&&h?yt(a,h,n):[],u=s?`${o(t.f)} and ${o(t.g)} cross`:`${dt(o(t.f),\"과/와\")} ${dt(o(t.g),\"이/가\")} 만나는`;if(c.length<2||!c[t.n])return s?`the po\\\nint where ${u}`:`${u} 지점`;if(c.length===2){let l=Math.abs(c[0].y-c[1].y)<=.02,f=t.n;return s?`the ${l?[\"left\",\"right\"][f]:[\"upper\",\"lower\"][f]} of the two p\\\noints where ${u}`:`${u} 두 지점 중 ${l?[\"왼쪽\",\"오른쪽\"][f]:[\"위쪽\",\"아래쪽\"][f]} 지점`}return s?`the ${_t(t.n+1)} point from the top where ${u}`:\n`${u} 지점 중 위에서 ${Wt(t.n+1)} 지점`}var ve=0,bt=()=>\"f\"+Date.now().toString(36)+(ve++).toString(36);var{FIG:Se,POINT:Ut,BASE:D,resolve:tt,dist:B,josa:Ne,figureName:Ie,pointText:qt}=gt,Z=(t,n,e)=>({x:t.x+(n.x-t.x)*e,y:t.y+(n.y-t.y)*e}),Te=(t,n)=>t.find(e=>e.id===\nn);Ut.eq={at(t,n){let[e,s,r]=[t.a,t.b,t.c].map(h=>tt(h,n));if(!e||!s||!r)return null;let o=2*(e.x*(s.y-r.y)+s.x*(r.y-e.y)+r.x*(e.y-s.y));if(Math.abs(o)<1e-6)return null;\nlet a=h=>h.x*h.x+h.y*h.y;return{x:(a(e)*(s.y-r.y)+a(s)*(r.y-e.y)+a(r)*(e.y-s.y))/o,y:(a(e)*(r.x-s.x)+a(s)*(e.x-r.x)+a(r)*(s.x-e.x))/o}},text:(t,n,e)=>`${qt(t.a,\nn,e)}, ${qt(t.b,n,e)}, 그리고 ${qt(t.c,n,e)}에서 같은 거리에 있는 지점`};Ut.rim={at(t,n){let e=Te(n,t.f),s=e&&z(e,n),r=tt(t.p,n);if(!s?.circle||!r)\nreturn null;let o=s.circle,a=B(o,r);return a<1e-6?null:{x:o.x+(r.x-o.x)/a*o.r,y:o.y+(r.y-o.y)/a*o.r}},text:(t,n,e)=>`${Ie(t.f,n,e)}의 둘레`};var Vt=[[1/6,\"6분의 1\"],[.25,\"4분의 1\"],[1/3,\"3분의 1\"],[.5,\"절반\"],[2/3,\"3분의 2\"],[.75,\"4분의 3\"],[1,\"전체\"]],Pe=[[.25,\"4분의 1\"],[.4,\"5분의 2\"],\n[.5,\"절반\"],[2/3,\"3분의 2\"],[1,\"한 배\"],[1.5,\"한 배 반\"],[2,\"두 배\"],[2.5,\"두 배 반\"]];var Et={corners:[\"네 꼭짓점\",[\"TL\",\"TR\",\"BL\",\"BR\"]],sides:[\"네 변의 중점\",[\"T\",\"R\",\"B\",\"L\"]],nine:[\"아홉 개의 기준점\",Object.keys(D)],center:[\"중\\\n심\",[\"C\"]]},Re={all:[\"정사각형 전체\",0,0,1,1],tl:[\"왼쪽 위 칸\",0,0,.5,.5],tr:[\"오른쪽 위 칸\",.5,0,1,.5],bl:[\"왼쪽 아래 칸\",0,.5,.5,1],br:[\"\\\n오른쪽 아래 칸\",.5,.5,1,1],left:[\"왼쪽 절반\",0,0,.5,1],right:[\"오른쪽 절반\",.5,0,1,1],top:[\"위쪽 절반\",0,0,1,.5],bottom:[\"아래쪽 절반\",0,\n.5,1,1],mid:[\"가운데 칸\",.25,.25,.75,.75]};var Zt=(t,n)=>t.reduce((e,s)=>Math.abs(s[0]-n)<Math.abs(e[0]-n)?s:e),U=(t,n)=>{let e=t.pts.map(s=>tt(s,n));return e.some(s=>!s)?null:e},G=(t,n)=>B(t,n)<1e-4?null:\n{poly:[t,n],closed:!1},pt=t=>({poly:[...t,t[0]],closed:!0}),Ht=t=>()=>{t=t+1831565813|0;let n=Math.imul(t^t>>>15,1|t);return n=n+Math.imul(n^n>>>7,61|n)^n,((n^n>>>\n14)>>>0)/4294967296};function Kt(t,n){let e=B(t,n),s={x:-(n.y-t.y)/e,y:(n.x-t.x)/e},r=Z(t,n,.5),o=s.x*(.5-r.x)+s.y*(.5-r.y);return o<-1e-6||Math.abs(o)<=1e-6&&s.\nx<0?{x:-s.x,y:-s.y}:s}var V=(t,n,e)=>({x:t.x+n.x*e,y:t.y+n.y*e});function Qt(t,n,e){if(t.a){let s=tt(t.a,n),r=tt(t.b,n);return s&&r?B(s,r):0}return t.k*e}Object.\nassign(Se,{toward:{noun:[\"선\",\"line\"],ends:!0,n:2,geometry(t,n){let e=U(t,n);if(!e)return null;let s=B(e[0],e[1]),r=Qt(t.len,n,s);return s<1e-4||r<1e-4?null:G(\ne[0],Z(e[0],e[1],r/s))}},axis:{noun:[\"선\",\"line\"],ends:!0,n:2,geometry(t,n){let e=U(t,n);return e&&G(Z(e[0],e[1],.5-t.k/2),Z(e[0],e[1],.5+t.k/2))}},disc:{noun:[\n\"원\",\"circle\"],n:1,geometry(t,n){let e=tt(t.c,n),s=Qt(t.len,n,1)/2;return e&&s>.001?{circle:{x:e.x,y:e.y,r:s}}:null}},rect:{noun:[\"직사각형\",\"rectangle\"],n:2,\ngeometry(t,n){let e=U(t,n);if(!e||B(...e)<.001)return null;let s=Kt(...e),r=B(...e)*t.k;return pt([e[0],e[1],V(e[1],s,r),V(e[0],s,r)])}},para:{noun:[\"평행사변형\",\n\"parallelogram\"],n:3,geometry(t,n){let e=U(t,n);if(!e)return null;let s=B(e[0],e[1]),r=B(e[0],e[2]);if(s<.001||r<.001)return null;let o={x:(e[2].x-e[0].x)/r,y:(e[2].\ny-e[0].y)/r};return pt([e[0],e[1],V(e[1],o,s*t.k),V(e[0],o,s*t.k)])}},trap:{noun:[\"사다리꼴\",\"trapezoid\"],n:3,geometry(t,n){let e=U(t,n);if(!e)return null;let s=B(\ne[0],e[1]),r=B(e[0],e[2]);if(s<.001||r<.001)return null;let o=Z(e[0],e[2],s*t.k/r),a={x:e[1].x-e[0].x,y:e[1].y-e[0].y};return pt([e[0],e[1],V(o,a,2),o])}},sqax:{\nnoun:[\"정사각형\",\"square\"],n:2,geometry(t,n){let e=U(t,n);if(!e||B(...e)<.001)return null;let s=t.len.k;if(t.len.sum){s=0;for(let c of n.slice(0,n.findIndex(\nu=>u.id===t.id)))if(c.t===\"line\"){let u=z(c,n)?.poly;u&&(s+=B(u[0],u[1])/2)}}if(s<.001)return null;let r=B(...e),o=Z(e[0],e[1],.5-s/r/2),a=Z(e[0],e[1],.5+s/r/2),\nh=Kt(o,a);return pt([o,a,V(a,h,s),V(o,h,s)])}},net:{noun:[\"선들\",\"lines\"],n:0,geometry(t){let n=Ht(t.seed||1),e=t.set===\"rand\"?Array.from({length:t.n},()=>({x:n(),\ny:n()})):Et[t.set][1].map(r=>({x:D[r][0],y:D[r][1]})),s=[];return e.forEach((r,o)=>e.slice(o+1).forEach(a=>s.push(G(r,a)))),{many:s.filter(Boolean)}}},rays:{noun:[\n\"선들\",\"lines\"],n:1,geometry(t,n){let e=t.set?Et[t.set][1].map(a=>({x:D[a][0],y:D[a][1]})):U(t,n);if(!e)return null;let s=Ht(t.seed||1),r=[],o=16;for(let a of e)\n{for(let h=0;h<t.n;h++)r.push(G(a,{x:Math.round(s()*o)/o,y:Math.round(s()*o)/o}));}return{many:r.filter(Boolean)}}},arcs:{noun:[\"원과 호\",\"circles and arcs\"],n:0,\ngeometry(t){let n=[],e=1/t.n;for(let s of Et[t.set][1]){let r=Math.max(...[\"TL\",\"TR\",\"BL\",\"BR\"].map(o=>Math.hypot(D[o][0]-D[s][0],D[o][1]-D[s][1])));for(let o=e;o<\nr-1e-6;o+=e)n.push({circle:{x:D[s][0],y:D[s][1],r:o}})}return{many:n}}},box:{noun:[\"도형\",\"figure\"],n:1,geometry(t,n){let e=tt(t.c,n);if(!e)return null;let s=e.\nx-t.w/2,r=e.x+t.w/2,o=e.y-t.h/2,a=e.y+t.h/2;return pt(t.shape===\"tri\"?[{x:e.x,y:o},{x:r,y:a},{x:s,y:a}]:[{x:s,y:o},{x:r,y:o},{x:r,y:a},{x:s,y:a}])}},grid:{noun:[\n\"격자\",\"grid\"],n:0,geometry(t){let n=[];for(let e=1;e<t.n;e++){let s=e/t.n;n.push(G({x:s,y:0},{x:s,y:1}),G({x:0,y:s},{x:1,y:s}))}return{many:n}}},hatch:{noun:[\n\"선들\",\"lines\"],n:0,geometry(t){let[,n,e,s,r]=Re[t.area],o=s-n,a=r-e,h=1/t.n,c=[];if(t.dirs.includes(\"v\")){for(let l=n+h/2;l<s;l+=h)c.push(G({x:l,y:e},{x:l,y:r}));}\nif(t.dirs.includes(\"h\")){for(let l=e+h/2;l<r;l+=h)c.push(G({x:n,y:l},{x:s,y:l}));}let u=h*Math.SQRT2;if(t.dirs.includes(\"d\")){for(let l=-a+u/2;l<o;l+=u){let f=Math.\nmax(0,l),d=Math.min(o,a+l);d-f>.004&&c.push(G({x:n+f,y:e+f-l},{x:n+d,y:e+d-l}))}}if(t.dirs.includes(\"u\")){for(let l=u/2;l<o+a;l+=u){let f=Math.max(0,l-a),d=Math.min(\no,l);d-f>.004&&c.push(G({x:n+f,y:e+l-f},{x:n+d,y:e+l-d}))}}return{many:c}}}});var at=(t,n)=>n.reduce((e,s)=>e?.[s],t),Mt=(t,n,e)=>{if(!n.length)return e;let s=Array.isArray(t)?[...t]:{...t};return s[n[0]]=Mt(t[n[0]],n.slice(1),e),s};function Ot(t){\nlet n=[];return t.c&&n.push([\"c\"]),t.r&&n.push([\"r\"]),t.pts&&!(t.t===\"rays\"&&t.set)&&t.pts.forEach((e,s)=>n.push([\"pts\",s])),t.len?.a&&n.push([\"len\",\"a\"],[\"len\",\n\"b\"]),n}var ne={TL:\"↖\",T:\"↑\",TR:\"↗\",L:\"←\",C:\"·\",R:\"→\",BL:\"↙\",B:\"↓\",BR:\"↘\"},ee=Object.fromEntries(Object.entries(ne).map(([t,n])=>[n,t])),Ce={\"\":\"\",thick:\"\\\nthick\",wobbly:\"wobbly\",broken:\"broken\"},Ae=at,se=t=>(t>25?se(Math.floor(t/26)-1):\"\")+\"abcdefghijklmnopqrstuvwxyz\"[t%26],re=(t,n)=>se(n.findIndex(e=>e.id===t));function vt(t){\nfor(let n of[1,2,3,4,5,6,8]){let e=Math.round(t*n);if(e/n===t)return n===1?String(e):e+\"/\"+n}return String(t)}function St(t,n,e){let s=a=>({slot:\"point\",path:e,\ntext:a}),r=a=>St(t[a],n,[...e,a]),o=a=>re(a,n);switch(t.t){case\"base\":return[s(ne[t.key])];case\"mid\":return[\"(\",...r(\"a\"),s(\"~\"),...r(\"b\"),\")\"];case\"cross\":return[\ns(`${o(t.f)}*${o(t.g)}${t.n?\"#\"+t.n:\"\"}`)];case\"end\":return[s(o(t.f)+(t.e?\".end\":\".start\"))];case\"center\":return[s(o(t.f)+\".center\")];case\"rim\":return[s(o(t.f)+\n\".rim\"),\"(\",...r(\"p\"),\")\"];case\"eq\":return[s(\"eq\"),\"(\",...r(\"a\"),\", \",...r(\"b\"),\", \",...r(\"c\"),\")\"]}return[\"?\"]}function oe(t,n){let e=[re(t.id,n)+\" = \"],s=[],r=(f,d,N)=>({\nslot:f,text:d,path:N}),o=(...f)=>s.push(St(Ae(t,f),n,f)),a=f=>s.push(t.len.sum?[r(f,\"sum\",[\"len\"])]:t.len.a?[r(f,\"dist\",[\"len\"]),\"(\",...St(t.len.a,n,[\"len\",\"a\"]),\n\", \",...St(t.len.b,n,[\"len\",\"b\"]),\")\"]:[r(f,vt(t.len.k),[\"len\"])]),h=()=>s.push([r(\"count\",String(t.n),[\"n\"])]),c=()=>s.push([r(\"ratio\",vt(t.k),[\"k\"])]),u=()=>s.\npush([\"~\"+t.seed]),l=t.t;switch(t.pts&&![\"rays\"].includes(t.t)&&t.pts.forEach((f,d)=>o(\"pts\",d)),t.t){case\"path\":l=\"curve\";break;case\"poly\":l=\"join\";break;case\"\\\ncircle\":o(\"c\"),o(\"r\");break;case\"disc\":o(\"c\"),a(\"dia\");break;case\"toward\":a(\"len\");break;case\"axis\":case\"rect\":case\"para\":case\"trap\":c();break;case\"sqax\":l=\"squ\\\nare\",a(\"side\");break;case\"box\":l=t.shape===\"tri\"?\"triangle\":\"box\",o(\"c\"),s.push([r(\"size\",vt(t.w),[\"w\"])],[r(\"size\",vt(t.h),[\"h\"])]);break;case\"net\":s.push([r(\"\\\nset\",t.set===\"rand\"?\"random\":t.set,[\"set\"])]),t.set===\"rand\"&&(h(),u());break;case\"rays\":t.set?s.push([r(\"set\",t.set,[\"set\"])]):o(\"pts\",0),h(),u();break;case\"ar\\\ncs\":s.push([r(\"set\",t.set,[\"set\"])]),h();break;case\"grid\":h();break;case\"hatch\":s.push([r(\"area\",t.area,[\"area\"])],[r(\"dirs\",t.dirs,[\"dirs\"])]),h();break}return e.\npush(r(\"look\",t.color,[\"color\"]),\" \"),t.hand&&e.push(r(\"look\",Ce[t.hand],[\"hand\"]),\" \"),e.push(r(\"kind\",l,[\"t\"]),\"(\"),s.forEach((f,d)=>e.push(...d?[\", \"]:[],...f)),\ne.push(\")\"),e}var ie=(t,n,e)=>[...e?[\"// \"+e]:[],\"wall \"+n,...t.map(s=>oe(s,t).map(r=>r.text??r).join(\"\"))].join(`\n`);function ce(t){let n=[],e=new Map,s=\"white\",r=0,o=null;t=String(t).match(/const CODE = `([^`]*)`/)?.[1]??String(t);let a=t.slice(0,6e4).replace(/[\\uFE0E\\uFE0F\\u200B]/g,\n\"\").split(/\\r?\\n/);for(let h of a){r++;let c=h.trim();if(!c)continue;if(c.startsWith(\"//\")){!o&&!n.length&&(o=c.slice(2).trim().slice(0,80)||null);continue}let u=g=>{\nlet M=new Error(`${r}번째 줄: ${g}`);throw M.line=r,M},l=c.match(/^wall\\s+(white|black)$/);if(l){s=l[1];continue}let f=c.match(/^([a-z]{1,2})\\s*=\\s*(red|yellow|blue|black|white|pencil)\\s+(?:(thick|wobbly|broken)\\s+)?([a-z]+)\\s*\\(/);\nf||u(\"읽을 수 없는 문장이에요.\"),n.length>=200&&u(\"도형은 200개까지 읽을 수 있어요.\"),e.has(f[1])&&u(`${f[1]}가 두 번 나와요.`);let d=f[0].\nlength,N=0,I=()=>{for(;c[d]===\" \"||c[d]===\"\t\";)d++},$=g=>{I(),c[d]!==g&&u(`'${g}'가 있어야 해요.`),d++},A=()=>{I();let g=c.slice(d).match(/^[a-z]+/);return g?\n(d+=g[0].length,g[0]):\"\"},F=()=>(I(),c[d]),X=(g,M)=>{I();let O=c.slice(d).match(/^(\\d+(?:\\.\\d+)?(?:e-?\\d+)?)(?:\\/(\\d+))?/);O||u(\"숫자가 있어야 해요.\"),d+=\nO[0].length;let S=O[2]?+O[1]/+O[2]:+O[1];return S>=g&&S<=M||u(`${O[0]}는 쓸 수 없는 크기예요.`),S},J=(g,M)=>{let O=X(g,M);return Number.isInteger(O)||u(\n\"정수여야 해요.\"),O},H=g=>e.get(g)||u(`${g}가 아직 그려지지 않았어요.`),j=()=>{++N>30&&u(\"너무 깊게 겹쳤어요.\");let g,M=F();if(ee[M])d++,\ng=it(ee[M]);else if(M===\"(\"){d++;let O=j();$(\"~\");let S=j();$(\")\"),g=ct(O,S)}else{let O=A();if(O||u(\"점이 있어야 해요.\"),O===\"eq\"){$(\"(\");let S=j();$(\",\");\nlet P=j();$(\",\");let It=j();$(\")\"),g={t:\"eq\",a:S,b:P,c:It}}else if(c[d]===\"*\"){d++;let S=A(),P=0;c[d]===\"#\"&&(d++,P=J(0,200)),g={t:\"cross\",f:H(O),g:H(S),n:P}}else if(c[d]===\n\".\"){d++;let S=A(),P=H(O);S===\"start\"||S===\"end\"?g={t:\"end\",f:P,e:S===\"end\"?1:0}:S===\"center\"?g={t:\"center\",f:P}:S===\"rim\"?($(\"(\"),g={t:\"rim\",f:P,p:j()},$(\")\")):\nu(`.${S}는 모르는 말이에요.`)}else u(`${O}는 모르는 점이에요.`)}return N--,g},W=g=>{let M=[];for(let O=0;O<g;O++)O&&$(\",\"),M.push(j());return M},\nlt=g=>{if($(\",\"),I(),/[a-z]/.test(c[d])){let M=A();if(M===\"sum\"&&g)return{sum:!0};M!==\"dist\"&&u(`${M}는 모르는 길이예요.`),$(\"(\");let[O,S]=W(2);return $(\n\")\"),{a:O,b:S}}return{k:X(.001,10)}},Q=g=>{let M=A();return g.includes(M)||u(`${M||\"빈칸\"}은(는) 쓸 수 없는 말이에요.`),M},q=g=>($(\",\"),g()),et=()=>($(\n\"~\"),J(0,4294967295)),ut=g=>{let M=[j()];for(;F()===\",\";)d++,M.push(j()),M.length>g&&u(\"점이 너무 많아요.\");return M},m={id:\"p\"+n.length+bt(),t:f[4],color:f[2],\nhand:f[3]||\"\"};switch(f[4]){case\"line\":m.pts=W(2);break;case\"curve\":m.t=\"path\",m.pts=ut(12);break;case\"join\":m.t=\"poly\",m.pts=ut(12),m.pts.length<3&&u(\"점이 셋 넘게 \\\n있어야 해요.\");break;case\"toward\":m.pts=W(2),m.len=lt();break;case\"axis\":case\"rect\":m.pts=W(2),m.k=q(()=>X(.001,10));break;case\"para\":case\"trap\":m.pts=W(3),\nm.k=q(()=>X(.001,10));break;case\"square\":m.t=\"sqax\",m.pts=W(2),m.len=lt(!0);break;case\"circle\":[m.c,m.r]=W(2);break;case\"disc\":m.c=j(),m.len=lt();break;case\"tri\\\nangle\":case\"box\":m.shape=f[4]===\"box\"?\"quad\":\"tri\",m.t=\"box\",m.c=j(),m.w=q(()=>X(.001,4)),m.h=q(()=>X(.001,4));break;case\"net\":m.set=Q([\"random\",\"corners\",\"side\\\ns\",\"nine\",\"center\"]),m.n=10,m.seed=1,m.set===\"random\"&&(m.set=\"rand\",m.n=q(()=>J(2,80)),m.seed=q(et));break;case\"rays\":m.pts=[it(\"C\")],I();{let g=c.slice(d).match(\n/^(corners|sides|nine)\\b/);g?(d+=g[0].length,m.set=g[0]):m.pts=W(1)}m.n=q(()=>J(1,100)),m.seed=q(et);break;case\"arcs\":m.set=Q([\"corners\",\"sides\",\"nine\",\"center\"]),\nm.n=q(()=>J(1,64));break;case\"grid\":m.n=J(1,64);break;case\"hatch\":m.area=Q([\"all\",\"tl\",\"tr\",\"bl\",\"br\",\"left\",\"right\",\"top\",\"bottom\",\"mid\"]),m.dirs=q(()=>Q([\"v\",\n\"h\",\"u\",\"d\",\"vh\",\"ud\",\"vhu\",\"vhud\"])),m.n=q(()=>J(1,100));break;default:u(`${f[4]}는 모르는 도형이에요.`)}$(\")\"),I(),d<c.length&&u(\"줄 끝에 남은 글이 있어요.\"),\ne.set(f[1],m.id),n.push(m)}if(!n.length)throw new Error(\"그릴 문장이 없어요.\");return{score:n,wall:s,name:o}}var Bt=(t,n)=>oe(t,n).map(e=>e.text??e).join(\n\"\");function je({code:t,ink:n,pad:e=.035,speed:s=45}){let r=[],o=\"white\",a=null,h=\"\",c=null,u=null,l=[];try{({score:r,wall:o,name:a}=ce(t));for(let i of r)if(!z(i,r))\nthrow new Error(Bt(i,r)+\" : 이 도형은 그릴 수 없어요.\")}catch(i){h=i.message,r=[],console.error(h)}let f=qe(),d=()=>width*(1-e*2),N=i=>[width*e+i.x*d(),\nwidth*e+i.y*d()],I=()=>({x:(mouseX-width*e)/d(),y:(mouseY-width*e)/d()}),$=i=>({x:Math.min(1,Math.max(0,i.x)),y:Math.min(1,Math.max(0,i.y))}),A=i=>i.circle?i.circle.\nr*Math.PI*2:i.poly.slice(1).reduce((y,x,b)=>y+v(i.poly[b],x),0),F=(i,y)=>Math.sin(i*1.7+y)*.5+Math.sin(i*3.1+y*2.3)*.3+Math.sin(i*7.3+y*5.1)*.2;function X(i,y,x){\nlet b=[];if(i.circle){let p=i.circle,w=A(i),L=Math.max(12,Math.ceil(w/y)),T=Math.min(1,x/w);for(let R=0;R<=L;R++){let _=Math.min(R/L,T),Y=-Math.PI/2+_*Math.PI*2;\nif(b.push([p.x+p.r*Math.cos(Y),p.y+p.r*Math.sin(Y),_*w]),R/L>=T)break}return b}let k=0;for(let p=1;p<i.poly.length&&k<x;p++){let w=i.poly[p-1],L=i.poly[p],T=v(w,\nL);if(T<1e-6)continue;let R=Math.min(T,x-k),_=Math.max(1,Math.ceil(R/y));for(let Y=p>1?1:0;Y<=_;Y++){let ht=R*Y/_/T;b.push([w.x+(L.x-w.x)*ht,w.y+(L.y-w.y)*ht,k+\nR*Y/_])}k+=T}return b}function J(i,y,x,b,k,p){let w=width/640,L=y.many||[y],T=L.length>1,R=b.color===\"pencil\",_=b.hand===\"wobbly\",Y=_?T?.006:.014:T?4e-4:9e-4,ht=_?\n14:30,wt=R||T?1:3,Nt=w*(b.hand===\"thick\"?9:R?.9:T?1.3:3),Tt=L.reduce((kt,Rt)=>kt+A(Rt),0)*k;i.strokeStyle=x,i.lineCap=R?\"butt\":\"round\",i.lineJoin=\"round\",i.setLineDash(\nb.hand===\"broken\"?R?[w*4,w*3.5]:[w*22,w*14]:[]),L.forEach((kt,Rt)=>{if(Tt<=0)return;let $t=p*31%97+Rt*13.7,ae=X(kt,_?.008:.02,Tt);Tt-=A(kt);for(let nt=0;nt<wt;nt++){\nlet Pt=wt>1?6e-4:0;i.beginPath(),i.lineWidth=wt>1?Nt*(.86-nt*.14):Nt,i.globalAlpha=wt>1?[.55,.6,.75][nt]:R?.85:.95,ae.forEach(([le,ue,Lt],he)=>{let zt=N({x:le+F(\nLt*ht,$t)*Y+F(Lt*60,$t+nt*9)*Pt,y:ue+F(Lt*ht,$t+40)*Y+F(Lt*60,$t+20+nt*9)*Pt});he?i.lineTo(...zt):i.moveTo(...zt)}),i.stroke()}}),i.setLineDash([]),i.globalAlpha=\n1}let H=-1,j=!1;function W(){let i=drawingContext,y=n[o],x=width*e,b=d();H<0&&(H=frameCount);let k=j?1e9:(frameCount-H+1)/s;clear(),i.save(),i.save(),i.beginPath(),\ni.rect(x,x,b,b),i.clip(),r.forEach((w,L)=>{let T=z(w,r),R=Math.min(1,Math.max(0,k-L));T&&J(i,T,y[w.color],w,R*R*(3-2*R),L+1)}),i.restore(),J(i,{many:[{poly:[{x:0,\ny:0},{x:1,y:0},{x:1,y:1},{x:0,y:1},{x:0,y:0}]},{poly:[{x:0,y:0},{x:1,y:0}]}]},y.frame,{},1,0),i.globalCompositeOperation=\"destination-out\",i.globalAlpha=.75,i.fillStyle=\ni.createPattern(f,\"repeat\"),i.fillRect(0,0,width,height),i.globalCompositeOperation=\"destination-over\",i.globalAlpha=1,i.fillStyle=y.wall,i.fillRect(0,0,width,height),\ni.restore();let p=u&&r.find(w=>w.id===u);if(p)for(let w of Ot(p)){let L=E(at(p,w),r);L&&(i.beginPath(),i.arc(...N(L),width/640*7,0,7),i.lineWidth=width/400,i.strokeStyle=\n\"#c8193c\",i.stroke())}h&&(i.save(),i.fillStyle=y.frame,i.font=\"14px sans-serif\",i.fillText(h,x*2,x*3),i.restore()),k>=r.length&&(j=!0,noLoop())}function lt(i,y){\nif(y.circle)return Math.abs(v(i,y.circle)-y.circle.r);let x=1/0;for(let b=1;b<y.poly.length;b++){let k=y.poly[b-1],p=y.poly[b],w=p.x-k.x,L=p.y-k.y,T=Math.max(0,\nMath.min(1,((i.x-k.x)*w+(i.y-k.y)*L)/(w*w+L*L||1)));x=Math.min(x,v(i,{x:k.x+w*T,y:k.y+L*T}))}return x}let Q=()=>13/d();function q(){let i=I(),y=Q(),x=null,b=y;for(let k of[\n!1,!0]){for(let p of r)if(p.color===\"pencil\"===k)for(let w of Ot(p)){let L=E(at(p,w),r);L&&v(i,L)<b-1e-9&&(b=v(i,L),x={id:p.id,path:w})}if(x)return x;b=y*.8;for(let p of r){\nlet w=z(p,r);if(!w||w.many||p.color===\"pencil\"!==k)continue;let L=lt(i,w);L<b&&(b=L,x={id:p.id,body:!0})}if(x)return x;b=y}return null}let et=mt([]),ut=i=>Math.\nmin(1,Math.max(1,Math.round(Math.abs(i)*8))/8);function m(i){i=$(i);for(let[y,x,b]of[[0,c.index,.035],[1,et,.04],[2,et,.05],[3,et,9]]){let k=xt(i,x,y);if(k&&v(i,\nk)<b)return k.def}return xt(i,c.index,2).def}function g(){if(c)return;let i=q(),y=i?i.id:null;cursor(i?\"grab\":\"crosshair\"),y!==u&&(u=y,redraw())}function M(){let i=I();\nif(h||i.x<-e||i.y<-e||i.x>1+e||i.y>1+e)return;let y=q(),x=y?r.findIndex(b=>b.id===y.id):r.length;if(j=!0,c={...y,from:$(i),x:mouseX,y:mouseY,before:r,i:x,index:mt(\nr.slice(0,x)),fresh:y?null:bt()},y?.body){let b=r[x],k=z(b,r);c.pts=Ot(b).map(p=>[p,E(at(b,p),r)]),b.t===\"disc\"&&!b.len.a&&(c.rim=k.circle),b.t===\"box\"&&k.poly.\nsome(p=>v(p,i)<Q()*1.6)&&(c.corner=E(b.c,r))}}function O(){if(!c||!c.moved&&Math.hypot(mouseX-c.x,mouseY-c.y)<5)return;c.moved=!0,cursor(\"grabbing\");let i=c.before,\ny=I(),x=i[c.i];if(c.path)x=Mt(x,c.path,m(y)),x.t===\"rays\"&&(x={...x,set:void 0});else if(c.rim)x={...x,len:{k:Zt(Vt,v(y,c.rim)*2)[0]}};else if(c.corner)x={...x,\nw:ut((y.x-c.corner.x)*2),h:ut((y.y-c.corner.y)*2)};else if(c.body)for(let[k,p]of c.pts)p&&k[0]!==\"len\"&&(x=Mt(x,k,m({x:p.x+y.x-c.from.x,y:p.y+y.y-c.from.y})));else\nx={id:c.fresh,t:\"line\",color:\"red\",hand:\"\",pts:[m(c.from),m(y)]};let b=c.fresh?[...i,x]:i.map((k,p)=>p===c.i?x:k);z(x,b)&&(r=b,u=x.id,redraw())}function S(){if(!c)\nreturn;let i=c;c=null,cursor(\"grab\"),!(!i.moved||r===i.before)&&(l.push(i.before),console.log(Bt(r[i.i],r)))}let P=()=>ie(r,o,a);function It(i){if(i=\"zrcs\"[\"ㅋㄱㅊ\\\nㄴ\".indexOf(i)]||i.toLowerCase(),i===\"z\"&&l.length&&(r=l.pop(),u=null,redraw()),i===\"r\"&&(j=!1,H=-1,u=null,loop()),i===\"s\"&&(u=null,redraw(),saveCanvas(\"lewitt\",\n\"png\")),i===\"c\"){let y=document.createElement(\"textarea\");y.value=P(),document.body.append(y),y.select();let x=document.execCommand(\"copy\");y.remove(),console.log(\nx?`지금 그림의 코드를 복사했어요.\n`+P():P())}}return{render:W,hover:g,press:M,move:O,release:S,keys:It,text:P,mouse:I,get score(){return r}}}function qe(){let n=document.createElement(\"canvas\");\nn.width=n.height=256;let e=n.getContext(\"2d\"),s=e.createImageData(256,256),r=9;for(let o=0;o<256*256;o++){r=r*16807%2147483647;let a=r/2147483647;s.data[o*4+3]=\na<.2?200:a<.42?90:0}return e.putImageData(s,0,0),n}return xe(Ee);})();\n";
+
+</script>
+<script>
+// 지금 그림을 끌어서 고칠 수 있는 p5.js 스케치로 바꾼다. 엔진(p5engine.js)은 p5/build.mjs로 만든다.
+(function (root) {
+  // o: { title, wall, inks, lines: [[지시문, 코드]] }
+  function p5(o) {
+    const safe = t => t.replace(/\s+/g, ' ').replace(/[`\\]|\$\{/g, '').trim();
+    const pal = p => '{ ' + Object.entries(p).filter(([k]) => k !== 'text').map(([k, v]) => `${k}: '${v}'`).join(', ') + ' }';
+    return `// Sol LeWitt Instruction Experimentation에서 만든 p5.js 스케치
+// editor.p5js.org에 있던 코드를 모두 지우고 붙여넣은 뒤 ▶를 누르세요.
+//
+// 점이나 선을 끌면 그림이 바뀌고, 빈 곳에서 끌면 새 선이 생겨요.
+// 그림을 한 번 누른 뒤 z: 되돌리기, r: 과정 재생, c: 바뀐 코드 복사, s: PNG 저장
+
+const CODE = \`// ${safe(o.title) || '제목 없음'}
+wall ${o.wall}
+${o.lines.map(([say, code], i) => `// ${i + 1}. ${safe(say)}\n${code}`).join('\n')}
+\`;
+
+const SPEED = 45; // 도형 하나를 그리는 시간. 작을수록 빨라요 (60이면 약 1초)
+const INK = {     // 흰 벽과 검은 벽에서 쓰는 색
+  white: ${pal(o.inks.white)},
+  black: ${pal(o.inks.black)}
+};
+
+let art;
+function setup() {
+  const size = max(200, min(windowWidth, windowHeight, 800));
+  createCanvas(size, size).elt.style.touchAction = 'none';
+  art = LeWitt.start({ code: CODE, ink: INK, speed: SPEED });
+}
+function draw() { art.render(); }
+function mouseMoved() { art?.hover(); }
+function mousePressed() { art?.press(); }
+function mouseDragged() { art?.move(); }
+function mouseReleased() { art?.release(); }
+function keyPressed() { if (!keyIsDown(CONTROL) && !keyIsDown(91) && !keyIsDown(93)) art?.keys(key); }
+
+// ---------- 아래는 코드를 읽고 그리는 엔진이에요. 고치지 않아도 돼요. ----------
+${root.LeWittEngine}`;
+  }
+  root.LeWittSketch = { p5 };
+})(window);
+
+</script>
+<script>
+{
+  const L = window.LeWitt, X = window.Explore, V = window.Voices, $ = id => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const INK = {
+    white: { red: '#c4183a', yellow: '#e6b400', blue: '#1d4f8f', black: '#1d1d1f', white: '#ffffff', pencil: '#75787c', wall: '#e9eae7', frame: '#2a2a2c', text: '#7d8084' },
+    black: { red: '#ff4d64', yellow: '#ffd23c', blue: '#5b9dee', black: '#000000', white: '#f3f3ee', pencil: '#85888d', wall: '#17181a', frame: '#d9d9d4', text: '#8e9196' }
+  };
+  const byWork = id => X.WORKS.find(w => w.id === id);
+  const KEY = 'lewitt-explore-1';
+  const pasted = d => ({ id: 'pasted', name: d.name || '붙여넣은 그림', score: d.score, wall: d.wall, own: V.encode(d.score, d.wall, d.name), note: '코드에서 다시 그린 그림이에요.' });
+
+  // ---------- 상태 ----------
+  let work = X.WORKS[0], score = work.score, wall = 'white', past = [], future = [], steps = 0;
+  let name = null; // 직접 고친 작품명. null이면 원래 이름
+  let open = null;      // 열린 단어 {id, key}
+  let preview = null;   // 미리 보기 중인 악보
+  let mark = null;      // 그림 위에 표시할 점 {def, id}
+  let mode = 'short'; // 문장을 읽는 목소리: short, long, en, code
+  let unfold = false, writing = false, pen = '', showOriginal = false, lastColor = 'red';
+  let anim = null;      // {ids:Set, t0, ms}
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    // 저장본은 실제로 그려지는지 확인하고 쓴다
+    const own = s && s.own && V.decode(s.own); // 붙여넣은 그림에서 출발한 경우
+    if (s && (own || byWork(s.work)) && Array.isArray(s.score) && s.score.length) { s.score.forEach(f => { L.geometry(f, s.score); X.sentence(f, s.score); }); work = own ? pasted(own) : byWork(s.work); score = s.score; wall = s.wall === 'black' ? 'black' : 'white'; steps = s.steps | 0; name = typeof s.name === 'string' ? s.name.slice(0, 80) : null; if (['short', 'long', 'en', 'code'].includes(s.mode)) mode = s.mode; }
+  } catch (e) { work = X.WORKS[0]; score = work.score; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ work: work.id, score, wall, steps, mode, name, own: work.own })); } catch (e) { /* 저장 없이도 동작한다 */ } };
+  const snap = () => ({ work, score, wall, steps, name });
+  const load = s => { ({ work, score, wall, steps, name } = s); };
+  function commit(next, opt = {}) {
+    past.push(opt.before || snap()); if (past.length > 200) past.shift();
+    future = [];
+    const was = opt.before ? opt.before.score : score;
+    score = next; steps++; preview = null; mark = null;
+    if (!opt.still) animate(changed(was, next));
+    save(); render(opt.flash ? was : null);
+  }
+  const shape = (f, s) => JSON.stringify([L.geometry(f, s), f.color, f.hand]);
+  const changed = (a, b) => b.filter(f => { const o = a.find(g => g.id === f.id); return !o || shape(o, a) !== shape(f, b); }).map(f => f.id);
+  function choose(w, scatter = true) {
+    past.push(snap()); future = [];
+    work = w; wall = w.wall || 'white'; steps = 0; name = null; unfold = false; open = preview = mark = null;
+    score = scatter ? w.score.map(f => f.set === 'rand' ? { ...f, seed: 1 + Math.floor(Math.random() * 1e6) } : f) : w.score;
+    animate(score.map(f => f.id)); save(); render(); $('right').scrollTop = 0;
+  }
+  const original = () => work.score.map(f => { const g = score.find(q => q.id === f.id); return f.set === 'rand' && g?.set === 'rand' ? { ...f, seed: g.seed } : f; });
+
+  // ---------- 그리기 ----------
+  const cv = $('cv'), layer = document.createElement('canvas'), PAD = .035;
+  function noise(n) { // 종이 결: 크레용이 닿지 않는 자리
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const g = c.getContext('2d'), d = g.createImageData(n, n); let s = 9;
+    for (let i = 0; i < n * n; i++) { s = (s * 16807) % 2147483647; const v = s / 2147483647; d.data[i * 4 + 3] = v < .2 ? 200 : v < .42 ? 90 : 0; }
+    g.putImageData(d, 0, 0); return c;
+  }
+  const grain = noise(256);
+  const wave = (t, s) => Math.sin(t * 1.7 + s) * .5 + Math.sin(t * 3.1 + s * 2.3) * .3 + Math.sin(t * 7.3 + s * 5.1) * .2;
+  const parts = g => g.many || [g];
+  const lengthOf = p => p.circle ? p.circle.r * Math.PI * 2 : p.poly.slice(1).reduce((s, q, i) => s + L.dist(p.poly[i], q), 0);
+  // 도형 조각을 일정한 간격의 점으로. upto는 그릴 길이(정사각형 한 변 = 1)
+  function sample(p, step, upto = Infinity) {
+    const out = [];
+    if (p.circle) {
+      const c = p.circle, len = lengthOf(p), n = Math.max(12, Math.ceil(len / step)), end = Math.min(1, upto / len);
+      for (let i = 0; i <= n; i++) { const t = Math.min(i / n, end), a = -Math.PI / 2 + t * Math.PI * 2; out.push([c.x + c.r * Math.cos(a), c.y + c.r * Math.sin(a), t * len]); if (i / n >= end) break; }
+      return out;
+    }
+    let done = 0;
+    for (let i = 1; i < p.poly.length && done < upto; i++) {
+      const a = p.poly[i - 1], b = p.poly[i], d = L.dist(a, b); if (d < 1e-6) continue;
+      const m = Math.min(d, upto - done), n = Math.max(1, Math.ceil(m / step));
+      for (let k = i > 1 ? 1 : 0; k <= n; k++) { const t = m * k / n / d; out.push([a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, done + m * k / n]); }
+      done += d;
+    }
+    return out;
+  }
+  function stroke(g, map, W, f, geo, ink, prog, order = 0) {
+    const ps = parts(geo), many = ps.length > 1, pencil = f.color === 'pencil';
+    const total = ps.reduce((s, p) => s + lengthOf(p), 0); let left = total * prog;
+    const u = W / 640, thick = f.hand === 'thick', wob = f.hand === 'wobbly' ? (many ? .006 : .014) : (many ? .0004 : .0009);
+    const width = (W < 200 ? 1.6 : 1) * Math.max(W < 200 ? .8 : 0, u * (thick ? 9 : pencil ? .9 : many ? 1.3 : 3)), passes = W < 200 || pencil || many ? 1 : 3;
+    g.strokeStyle = ink; g.lineCap = pencil ? 'butt' : 'round'; g.lineJoin = 'round';
+    ps.forEach((p, i) => {
+      if (left <= 0) return;
+      const seed = (order * 31) % 97 + i * 13.7, pts = sample(p, f.hand === 'wobbly' ? .008 : .02, left); left -= lengthOf(p);
+      const freq = f.hand === 'wobbly' ? 14 : 30;
+      for (let k = 0; k < passes; k++) {
+        g.beginPath(); g.lineWidth = passes > 1 ? width * (.86 - k * .14) : width; g.globalAlpha = passes > 1 ? [.55, .6, .75][k] : pencil ? .85 : .95; if (W < 200 && ps.length > 60) g.globalAlpha = ps.length > 300 ? .1 : .5;
+        g.setLineDash(f.hand === 'broken' ? (pencil ? [u * 4, u * 3.5] : [u * 22, u * 14]) : []);
+        pts.forEach((q, j) => {
+          const dx = wave(q[2] * freq, seed) * wob + wave(q[2] * 60, seed + k * 9) * .0006 * (passes > 1), dy = wave(q[2] * freq, seed + 40) * wob + wave(q[2] * 60, seed + 20 + k * 9) * .0006 * (passes > 1);
+          const [x, y] = map({ x: q[0] + dx, y: q[1] + dy }); j ? g.lineTo(x, y) : g.moveTo(x, y);
+        });
+        g.stroke();
+      }
+    });
+    g.setLineDash([]); g.globalAlpha = 1;
+  }
+  // #283처럼 지시문을 선 곁에 연필로 적는다
+  function write(g, map, W, f, geo, s, ink, prog) {
+    if (geo.many || f.color === 'pencil') return;
+    const size = Math.max(8.5 * W / 640, 7), text = V.sentence(f, s, mode).replace(/\s+/g, ' '); g.fillStyle = ink; g.font = `300 ${size}px "Gothic A1","Apple SD Gothic Neo",sans-serif`; g.textBaseline = 'alphabetic';
+    const scale = W * (1 - PAD * 2);
+    if (geo.circle) {
+      const [cx, cy] = map(geo.circle), r = geo.circle.r * scale - size * 1.5; if (r < size * 3) return;
+      let a = -Math.PI * .75, stop = a + Math.PI * 1.9 * prog;
+      for (const c of text) { const w = g.measureText(c).width / r; if (a + w > stop) break; g.save(); g.translate(cx + r * Math.cos(a + w / 2), cy + r * Math.sin(a + w / 2)); g.rotate(a + w / 2 + Math.PI / 2); g.fillText(c, -w * r / 2, 0); g.restore(); a += w; }
+      return;
+    }
+    // 가장 긴 변을 골라 그 곁에 적는다
+    const p = geo.poly; let k = 0, best = 0;
+    if (f.t === 'path') { best = L.dist(p[0], p[p.length - 1]); } else for (let i = 1; i < p.length; i++) { const d = L.dist(p[i - 1], p[i]); if (d > best + 1e-6) { best = d; k = i; } }
+    let a = map(f.t === 'path' ? p[0] : p[k - 1]), b = map(f.t === 'path' ? p[p.length - 1] : p[k]);
+    if (b[0] < a[0] - 1 || (Math.abs(b[0] - a[0]) <= 1 && b[1] > a[1])) [a, b] = [b, a];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), room = Math.max(len - size, W * .3), words = text.split(' '), rows = [''];
+    for (const w of words) { const t = rows[rows.length - 1] + (rows[rows.length - 1] ? ' ' : '') + w; if (g.measureText(t).width > room && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = t; }
+    g.save(); g.translate(...a); g.rotate(Math.atan2(b[1] - a[1], b[0] - a[0]));
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), mx = (a[0] + b[0]) / 2 - W / 2, my = (a[1] + b[1]) / 2 - W / 2;
+    const above = (-Math.sin(ang)) * mx + Math.cos(ang) * my > W * .2; // 중심 쪽에 적는다
+    let n = Math.floor(text.length * prog);
+    rows.forEach((t, i) => { if (n <= 0) return; g.fillText(t.slice(0, n), size * .6, above ? -size * (.9 + (rows.length - 1 - i) * 1.35) : size * (1.6 + i * 1.35)); n -= t.length; });
+    g.restore();
+  }
+  function paint(canvas, s, o) {
+    const W = canvas.width, map = p => [W * (PAD + p.x * (1 - PAD * 2)), W * (PAD + p.y * (1 - PAD * 2))], pal = INK[o.wall], g = canvas.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, canvas.height);
+    const lay = o.plain ? canvas : layer; if (!o.plain && (layer.width !== W || layer.height !== W)) layer.width = layer.height = W;
+    const c = lay.getContext('2d'); if (!o.plain) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, W); }
+    const [x0, y0] = map({ x: 0, y: 0 }), side = W * (1 - PAD * 2);
+    c.save(); c.beginPath(); c.rect(x0, y0, side, side); c.clip();
+    const geos = s.map(f => L.geometry(f, s));
+    s.forEach((f, i) => { if (geos[i]) stroke(c, map, W, f, geos[i], pal[f.color], o.prog ? o.prog(f.id, i) : 1, i + 1); });
+    if (o.text) s.forEach((f, i) => { if (geos[i]) write(c, map, W, f, geos[i], s, pal.text, o.prog ? o.prog(f.id, i) : 1); });
+    c.restore();
+    stroke(c, map, W, { id: 'frame', color: 'black', hand: o.plain ? '' : '' }, { many: [{ poly: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: 0, y: 0 }] }, { poly: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }] }, pal.frame, 1);
+    if (!o.plain) {
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = c.createPattern(grain, 'repeat'); c.globalAlpha = .75;
+      const k = Math.max(1, W / 1100); c.scale(k, k); c.fillRect(0, 0, W, W); c.globalAlpha = 1;
+      if (o.bg) { g.fillStyle = pal.wall; g.fillRect(0, 0, W, canvas.height); }
+      g.drawImage(layer, 0, 0);
+    }
+    return { g, map, W };
+  }
+  // 점이 어떻게 찾아지는지: 두 점 사이의 점선과 작은 십자
+  function construct(g, map, W, def, s, ink, top = true) {
+    const p = L.resolve(def, s); if (!p) return;
+    const u = W / 640, [x, y] = map(p); g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = u;
+    if (def.t === 'mid') for (const q of [def.a, def.b]) {
+      const e = L.resolve(q, s); if (!e) continue;
+      g.setLineDash([u * 3, u * 4]); g.beginPath(); g.moveTo(x, y); g.lineTo(...map(e)); g.stroke(); g.setLineDash([]); construct(g, map, W, q, s, ink, false);
+    }
+    if (def.t === 'eq') { const e = L.resolve(def.a, s); g.setLineDash([u * 3, u * 4]); g.beginPath(); if (e) { const [ex, ey] = map(e); g.arc(x, y, Math.hypot(ex - x, ey - y), 0, 7); } g.stroke(); g.setLineDash([]); for (const q of [def.a, def.b, def.c]) construct(g, map, W, q, s, ink, false); }
+    g.beginPath();
+    if (top) { g.arc(x, y, u * 6, 0, 7); g.fill(); } else { const r = u * 5; g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); g.stroke(); }
+  }
+  let queued = 0;
+  function draw() { if (!queued) queued = requestAnimationFrame(frame); }
+  function frame(now) {
+    queued = 0;
+    const px = Math.round($('paper').clientWidth * Math.min(2, devicePixelRatio || 1)); if (!px) return;
+    if (cv.width !== px) cv.width = cv.height = px;
+    const s = showOriginal ? original() : preview || score; let prog = null;
+    if (anim && !preview && !showOriginal) {
+      const ids = anim.ids, t = (now - anim.t0) / anim.ms;
+      if (t >= ids.length) anim = null;
+      else { const e = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); prog = id => { const i = ids.indexOf(id); return i < 0 ? 1 : e(t - i); }; draw(); }
+    }
+    const { g, map, W } = paint(cv, s, { wall: showOriginal ? work.wall || 'white' : wall, text: writing, prog });
+    const hot = getComputedStyle(document.documentElement).getPropertyValue('--hot');
+    if (mark && !showOriginal) {
+      const f = s.find(q => q.id === mark.id);
+      if (mark.all && f) for (const h of X.handles(f)) dot(g, map, W, L.resolve(X.at(f, h), s), hot);
+      if (mark.def) construct(g, map, W, mark.def, s, hot);
+    }
+  }
+  function dot(g, map, W, p, ink) { if (!p) return; const u = W / 640; g.beginPath(); g.arc(...map(p), u * 7, 0, 7); g.lineWidth = u * 1.6; g.strokeStyle = ink; g.stroke(); }
+  function animate(ids, slow) {
+    ids = ids.filter((v, i) => ids.indexOf(v) === i);
+    anim = calm || !ids.length ? null : { ids, t0: performance.now(), ms: slow ? 1500 : Math.max(260, Math.min(750, 2600 / ids.length)) }; draw();
+  }
+
+  // ---------- 문장 ----------
+  const keyOf = t => t.slot + ':' + t.path.join('.');
+  function render(was) {
+    document.documentElement.dataset.wall = wall;
+    renderHead(); renderList(was); tools(); draw();
+  }
+  const title = () => name || work.name;
+  function rename(v) {
+    v = v.replace(/\s+/g, ' ').trim().slice(0, 80); const to = !v || v === work.name ? null : v; if (to === name) return renderHead();
+    past.push(snap()); future = []; name = to; save(); renderHead(); tools();
+  }
+  function nameEl() {
+    const i = el('input', { id: 'name', value: title(), maxLength: 80, spellcheck: false, autocomplete: 'off', title: '눌러서 작품명 고치기' }); i.setAttribute('aria-label', '작품명');
+    i.onfocus = () => requestAnimationFrame(() => i.select()); // 누르면 전체가 선택되어 바로 새 이름을 쓸 수 있다
+    i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) i.blur(); if (e.key === 'Escape') { i.value = title(); i.blur(); } };
+    i.onblur = () => { if (i.value !== title()) rename(i.value); };
+    return el('h2', {}, i);
+  }
+  function renderHead() {
+    const src = work.url ? el('a', { href: work.url, target: '_blank', rel: 'noopener', textContent: work.from }) : work.from;
+    $('head').replaceChildren(nameEl(), ...(work.from ? [el('p', { className: 'meta' }, (name ? work.name + '에서 출발. ' : '') + [work.year, work.medium].filter(Boolean).join(', ') + '. 출처: ', src)] : []),
+      ...(work.en ? [el('p', { className: 'en', lang: 'en', textContent: work.en })] : []), ...(work.note ? [el('p', { className: 'note', textContent: work.note })] : []));
+    const st = $('state');
+    if (!steps) { st.replaceChildren('원작에서 출발해요. 아직 아무 말도 바꾸지 않았어요.'); }
+    else if (st.dataset.on !== '1' || !st.querySelector('button')) {
+      const hold = el('button', { textContent: '누르는 동안 원작 보기' }), set = v => { showOriginal = v; draw(); };
+      hold.onpointerdown = e => { hold.setPointerCapture(e.pointerId); set(true); }; hold.onpointerup = hold.onpointercancel = hold.onblur = () => set(false); hold.oncontextmenu = e => e.preventDefault();
+      hold.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(true); } }; hold.onkeyup = () => set(false);
+      st.replaceChildren(el('span'), hold, el('button', { textContent: '원작으로 돌아가기', onclick: () => choose(work, false) }));
+    }
+    st.dataset.on = steps ? '1' : '0';
+    if (steps) st.firstChild.textContent = `원작에서 ${steps}번 바꿨어요.`;
+    for (const b of $('works').querySelectorAll('.work')) b.setAttribute('aria-current', b.dataset.id === work.id);
+  }
+  const words = (f, s) => V.tokens(f, s, mode).map(t => t.text ?? t);
+  function sentenceEl(f, was) {
+    const ts = V.tokens(f, score, mode), old = was && was.find(g => g.id === f.id), before = old ? new Set(words(old, was)) : null;
+    const box = el('p'); let p = box;
+    for (const t of ts) {
+      if (typeof t === 'string') { p.append(t); continue; }
+      if (t.br != null) { p = el('span', { className: 'v' }); p.style.setProperty('--x', t.br); box.append(p); continue; } // 영어: 행이 점의 자리만큼 들여써진다
+      const key = keyOf(t), b = el('span', { className: 'w', textContent: t.text, tabIndex: 0 }); b.setAttribute('role', 'button'); b.dataset.key = key; // 긴 말이 글처럼 줄바꿈되도록 span을 쓴다
+      b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }; b.setAttribute('aria-expanded', !!open && open.id === f.id && open.key === key);
+      if (t.path[0] === 'color') { b.dataset.ink = 1; b.style.setProperty('--c', INK[wall][f.color]); }
+      if (was && (!old || !before.has(t.text))) b.classList.add('new');
+      b.onclick = () => { open = open && open.id === f.id && open.key === key ? null : { id: f.id, key }; preview = null; renderList(); focusWord(f.id, key); };
+      b.onpointerenter = e => { if (e.pointerType === 'touch') return; mark = t.slot === 'point' ? { id: f.id, def: X.at(f, t.path) } : { id: f.id, all: true }; draw(); };
+      b.onpointerleave = () => { mark = null; draw(); };
+      p.append(b);
+    }
+    return box;
+  }
+  const focusWord = (id, key) => { for (const b of $('list').querySelectorAll('.w')) if (b.dataset.key === key && b.closest('.s').dataset.id === id) b.focus({ preventScroll: true }); };
+  function renderList(was) {
+    // 짧은 문장에서는 연필 보조선을 한 줄로 접는다
+    const aids = score.filter(X.isAid), touched = drag?.moved && score[drag.i] && X.isAid(score[drag.i]);
+    const fold = (mode === 'short' || mode === 'en') && aids.length > 1 && aids.length < score.length && !unfold && !touched && !(open && aids.some(f => f.id === open.id));
+    let folded = false;
+    $('list').className = mode; $('list').lang = mode === 'en' || mode === 'code' ? 'en' : 'ko'; $('codebox').hidden = mode !== 'code';
+    $('list').replaceChildren(...(mode === 'code' ? [el('div', { className: 's' }, el('p', { textContent: 'wall ' + wall }))] : []), ...score.flatMap(f => {
+      if (fold && X.isAid(f)) {
+        if (folded) return []; folded = true;
+        return el('div', { className: 's' }, el('p', {}, mode === 'en' ? `${aids.length} pencil lines find the place ` : `연필 보조선 ${aids.length}개로 자리를 찾는다 `, el('button', { className: 'w', textContent: mode === 'en' ? 'unfold' : '펼치기', onclick: () => { unfold = true; renderList(); } })));
+      }
+      const lost = !L.geometry(f, score), s = el('div', { className: 's' + (mode === 'long' && V.sentence(f, score, mode).length > 130 ? ' long' : '') + (lost ? ' lost' : '') }, sentenceEl(f, was)); s.dataset.id = f.id;
+      if (lost) s.append(el('div', { className: 'lostmsg', textContent: '이 말대로는 지금 그릴 수 없어요. 만나야 할 선이 만나지 않거나 두 점이 겹쳤어요.' }));
+      if (open && open.id === f.id) { const t = tray(f); if (t) s.append(t); }
+      return s;
+    }));
+  }
+  function tray(f) {
+    const tok = V.tokens(f, score, mode).find(t => t.slot && keyOf(t) === open.key); if (!tok) { open = null; return null; }
+    const box = el('div', { className: 'tray' }), rows = new Map();
+    for (const c of V.choices(f, tok, score, wall, mode)) {
+      const next = score.map(g => g.id === f.id ? c.fig : g), b = el('button', { className: 'opt' });
+      if (c.ink) { const i = el('i'); i.style.setProperty('--c', INK[wall][c.ink]); b.append(i); }
+      b.append(c.text); b.setAttribute('aria-pressed', !!c.on);
+      const show = () => { if (c.on) return; preview = next; draw(); }, hide = () => { preview = null; draw(); };
+      b.onpointerenter = e => { if (e.pointerType !== 'touch') show(); }; b.onpointerleave = hide; b.onfocus = () => { if (b.matches(':focus-visible')) show(); }; b.onblur = hide;
+      b.onclick = () => {
+        if (c.on) return;
+        if (c.ink) lastColor = c.ink;
+        const now = V.tokens(c.fig, next, mode).filter(t => t.slot);
+        // 바꾼 자리의 단어가 남아 있으면 메뉴를 열어 둔다
+        if (!now.some(t => keyOf(t) === open.key)) open = null;
+        commit(next); if (open) focusWord(f.id, open.key);
+      };
+      const k = c.grid ? 'grid' : c.row || 0; if (!rows.has(k)) rows.set(k, el('div', { className: c.grid ? 'nine' : 'row' })); rows.get(k).append(b);
+    }
+    box.append(...rows.values());
+    const acts = el('div', { className: 'acts' });
+    if (score.length > 1) acts.append(el('button', { textContent: '이 문장 지우기', onclick: () => { open = null; commit(X.remove(score, f.id)); } }));
+    if (f.seed) acts.append(el('button', { textContent: '점 다시 흩뿌리기', onclick: () => commit(score.map(g => g.id === f.id ? { ...g, seed: 1 + Math.floor(Math.random() * 1e6) } : g)) }));
+    acts.append(el('button', { textContent: '닫기', onclick: () => { open = null; renderList(); } })); box.append(acts);
+    return box;
+  }
+
+  // ---------- 그림을 끌어 문장을 바꾸기 ----------
+  let drag = null;
+  const where = e => { const r = cv.getBoundingClientRect(), k = 1 - PAD * 2; return { x: ((e.clientX - r.left) / r.width - PAD) / k, y: ((e.clientY - r.top) / r.height - PAD) / k }; };
+  const lim = p => ({ x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) });
+  const reach = e => (e.pointerType === 'touch' ? 24 : 13) / (cv.clientWidth * (1 - PAD * 2));
+  function distTo(p, part) {
+    if (part.circle) return Math.abs(L.dist(p, part.circle) - part.circle.r);
+    let m = Infinity;
+    for (let i = 1; i < part.poly.length; i++) { const a = part.poly[i - 1], b = part.poly[i], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, L.dist(p, { x: a.x + dx * t, y: a.y + dy * t })); }
+    return m;
+  }
+  function hit(e) {
+    const p = where(e), r = reach(e); let best = null, d = r;
+    // 색 있는 도형을 연필 선보다 먼저 잡는다
+    for (const pencil of [false, true]) {
+      for (const f of score) { if ((f.color === 'pencil') !== pencil) continue; for (const h of X.handles(f)) { const q = L.resolve(X.at(f, h), score); if (q && L.dist(p, q) < d - 1e-9) { d = L.dist(p, q); best = { id: f.id, path: h }; } } }
+      if (best) return best;
+      d = r * .8;
+      for (const f of score) { const g = L.geometry(f, score); if (!g || g.many || (f.color === 'pencil') !== pencil) continue; const q = distTo(p, g); if (q < d) { d = q; best = { id: f.id, body: true }; } }
+      if (best) return best; d = r;
+    }
+    return null;
+  }
+  cv.onpointermove = e => {
+    if (drag) return move(e);
+    if (e.pointerType === 'touch') return;
+    const h = pen ? null : hit(e); cv.className = h ? 'grab' : '';
+    const f = h && score.find(q => q.id === h.id); mark = h ? { id: h.id, all: true, def: h.path && X.at(f, h.path) } : null; draw();
+    for (const s of $('list').children) s.style.background = h && s.dataset.id === h.id ? 'var(--wash)' : '';
+  };
+  cv.onpointerleave = () => { if (!drag) { mark = null; draw(); for (const s of $('list').children) s.style.background = ''; } };
+  cv.onpointerdown = e => {
+    if (e.button) return;
+    const h = pen ? null : hit(e), p = lim(where(e)); cv.setPointerCapture(e.pointerId); anim = null; preview = null; open = null;
+    const i = h ? score.findIndex(f => f.id === h.id) : score.length;
+    drag = { ...h, from: p, x: e.clientX, y: e.clientY, before: snap(), i, index: L.buildIndex(score.slice(0, i)), moved: false, newId: h ? null : L.newId(), trace: [p] };
+    if (h?.body) { const f = score[i], g = L.geometry(f, score); drag.pts = X.handles(f).map(q => [q, L.resolve(X.at(f, q), score)]); if (f.t === 'disc' && !f.len.a && g) drag.rim = g.circle; if (f.t === 'box' && g.poly.some(q => L.dist(q, where(e)) < reach(e) * 1.6)) drag.corner = L.resolve(f.c, score); }
+    cv.className = 'drag'; e.preventDefault();
+  };
+  const plain = L.buildIndex([]); // 기준점 아홉 개만으로 찾는 위치
+  function say(p) { // 짧은 문장에서는 충분히 가까우면 더 단순한 위치를 고른다
+    p = lim(p);
+    if (mode !== 'long') for (const [d, idx, e] of [[0, drag.index, .035], [1, plain, .04], [2, plain, .05], [3, plain, 9]]) { const q = L.locate(p, idx, d); if (q && L.dist(p, q) < e) return q.def; }
+    return L.locate(p, drag.index, 2).def;
+  }
+  // 끈 자취를 고른 도형의 문장으로. 삼각형과 사각형의 크기는 한 변의 8분의 1씩 달라진다
+  const eighth = v => Math.min(1, Math.max(1, Math.round(Math.abs(v) * 8)) / 8);
+  const ink = () => lastColor === wall ? 'red' : lastColor;
+  function drawn(p) {
+    const a = drag.from, o = { id: drag.newId, color: ink(), hand: '' }, kind = pen || 'line';
+    if (kind === 'circle') return { ...o, t: 'circle', c: say(a), r: say(p) };
+    if (kind === 'path') {
+      const t = L.simplify(drag.trace, mode !== 'long' ? 4 : 5).map(say).filter((q, i, r) => !i || JSON.stringify(q) !== JSON.stringify(r[i - 1]));
+      return t.length > 2 ? { ...o, t: 'path', pts: t } : t.length === 2 ? { ...o, t: 'line', pts: t } : null;
+    }
+    if (kind === 'tri' || kind === 'quad') {
+      return { ...o, t: 'box', shape: kind, c: say({ x: (a.x + p.x) / 2, y: (a.y + p.y) / 2 }), w: eighth(p.x - a.x), h: eighth(p.y - a.y) };
+    }
+    return { ...o, t: 'line', pts: [say(a), say(p)] };
+  }
+  const PENS = [['', '옮기기'], ['line', '선'], ['circle', '원'], ['tri', '삼각형'], ['quad', '사각형'], ['path', '곡선']];
+  function pens() {
+    const shapes = PENS.map(([k, text]) => {
+      const b = el('button', { textContent: text, onclick: () => { pen = k; mark = null; pens(); draw(); } });
+      b.setAttribute('aria-pressed', pen === k); return b;
+    });
+    const colors = ['red', 'yellow', 'blue', 'black', 'white', 'pencil'].filter(c => c !== wall).map(c => {
+      const b = el('button', { className: 'ink', title: L.COLORS[c][0], onclick: () => { lastColor = c; if (!pen) pen = 'line'; pens(); } });
+      b.setAttribute('aria-label', L.COLORS[c][0] + ' 색으로 그리기'); b.style.setProperty('--c', INK[wall][c]); b.setAttribute('aria-pressed', ink() === c); return b;
+    });
+    $('pens').replaceChildren(...shapes, el('i', { className: 'gap' }), ...colors);
+  }
+  function move(e) {
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.moved = true;
+    const base = drag.before.score, p = where(e); let f = base[drag.i], next;
+    if (drag.path) { f = X.put(f, drag.path, say(p)); if (f.t === 'rays') f = { ...f, set: undefined }; mark = { id: f.id, def: X.at(f, drag.path) }; }
+    else if (drag.rim) { f = { ...f, len: { k: X.near(X.DIA, L.dist(p, drag.rim) * 2)[0] } }; mark = { id: f.id, all: true }; }
+    else if (drag.corner) { f = { ...f, w: eighth((p.x - drag.corner.x) * 2), h: eighth((p.y - drag.corner.y) * 2) }; mark = { id: f.id, all: true }; }
+    else if (drag.body) { const dx = p.x - drag.from.x, dy = p.y - drag.from.y; for (const [h, q] of drag.pts) if (q && h[0] !== 'len') f = X.put(f, h, say({ x: q.x + dx, y: q.y + dy })); mark = { id: f.id, all: true }; }
+    else {
+      drag.trace.push(lim(p)); f = drawn(lim(p));
+      if (!f || !L.geometry(f, [...base, f])) return;
+      next = [...base, f]; mark = { id: f.id, all: true };
+    }
+    next = next || base.map((g, i) => i === drag.i ? f : g);
+    if (!L.geometry(f, next) || JSON.stringify(next) === JSON.stringify(score)) return draw();
+    const was = score; score = next; renderList(was); draw();
+    const s = [...$('list').children].find(q => q.dataset.id === f.id), box = $('right'), wide = getComputedStyle(box).overflowY === 'auto';
+    if (s && wide) { const a = s.getBoundingClientRect(), b = box.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) s.scrollIntoView({ block: 'nearest' }); }
+  }
+  cv.onpointerup = cv.onpointercancel = e => {
+    if (!drag) return;
+    const d = drag; drag = null; cv.className = '';
+    if (!d.moved || score === d.before.score) { // 끌지 않고 누르면 그 문장을 연다
+      if (d.id) { const f = score.find(q => q.id === d.id), ts = V.tokens(f, score, mode).filter(t => t.slot), t = d.path && [...ts].reverse().find(q => q.slot === 'point' && q.path.join('.') === d.path.join('.')) || ts.find(q => q.path[0] === 'color'); open = { id: f.id, key: keyOf(t) }; }
+      renderList(); draw();
+      if (d.id && getComputedStyle($('right')).overflowY === 'auto') [...$('list').children].find(q => q.dataset.id === d.id)?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    const next = score; score = d.before.score;
+    if (e.type === 'pointercancel') return render();
+    commit(next, { before: d.before, still: true });
+  };
+
+  // ---------- 도구 ----------
+  function tools() {
+    pens();
+    $('bUndo').disabled = !past.length; $('bRedo').disabled = !future.length;
+    $('bText').setAttribute('aria-pressed', writing); $('bWall').setAttribute('aria-pressed', wall === 'black');
+    for (const b of document.querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', b.dataset.d === mode);
+  }
+  const step = (from, to) => { if (!from.length) return; to.push(snap()); const was = score; load(from.pop()); open = preview = mark = null; animate(changed(was, score)); save(); render(); };
+  const undo = () => step(past, future), redo = () => step(future, past);
+  $('bUndo').onclick = undo; $('bRedo').onclick = redo;
+  addEventListener('keydown', e => { if (!e.target.closest?.('input,textarea') && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); } });
+  function vary(n) {
+    let s = score; for (let i = 0; i < n; i++) { const r = V.vary(s, wall, mode); if (r) s = r.score; }
+    if (s !== score) { open = null; commit(s, { flash: true }); $('list').querySelector('.new')?.scrollIntoView({ block: 'nearest' }); }
+  }
+  $('bVary').onclick = () => vary(1); $('bMany').onclick = () => vary(Math.max(4, score.length * 2));
+  $('bPlay').onclick = () => animate(score.map(f => f.id), true);
+  $('bText').onclick = () => { writing = !writing; tools(); draw(); };
+  $('bWall').onclick = () => { past.push(snap()); future = []; wall = wall === 'black' ? 'white' : 'black'; const flip = { black: 'white', white: 'black' }; const to = wall === 'black' ? 'black' : 'white'; score = score.map(f => f.color === to ? { ...f, color: flip[to] } : f); steps++; save(); render(); };
+  for (const b of document.querySelectorAll('[data-d]')) b.onclick = () => { mode = b.dataset.d; open = preview = null; save(); renderList(); tools(); draw(); };
+  const flash = (b, t) => { const o = b.dataset.label || (b.dataset.label = b.textContent); b.textContent = t; setTimeout(() => { b.textContent = o; }, 1600); };
+  const fullText = () => mode === 'code' ? V.encode(score, wall, name || (work.id === 'pasted' ? work.name : null)) : (name ? name + '\n' : '') + (mode === 'en' ? 'Within a square,\n\n' : '정사각형 안에서,\n') + score.map(f => V.sentence(f, score, mode)).join(mode === 'en' ? '\n\n' : '\n');
+  $('bCopy').onclick = async () => { try { await navigator.clipboard.writeText(fullText()); flash($('bCopy'), '복사했어요'); } catch (e) { flash($('bCopy'), '복사하지 못했어요'); } };
+
+  const p5code = () => window.LeWittSketch.p5({ title: title(), wall, inks: INK, lines: score.map(f => [V.sentence(f, score, mode === 'code' ? 'short' : mode), V.sentence(f, score, 'code')]) });
+  $('bP5').onclick = async () => { try { await navigator.clipboard.writeText(p5code()); flash($('bP5'), '복사했어요'); } catch (e) { flash($('bP5'), '복사하지 못했어요'); } };
+
+  // 코드 붙여넣기: 페이지 어디에 붙여넣어도 같은 그림을 그린다
+  function read(text) {
+    try {
+      const d = V.decode(text); past.push(snap()); future = [];
+      work = pasted(d); score = d.score; wall = d.wall; steps = 0; name = null; unfold = false; open = preview = mark = null;
+      $('code').value = ''; $('codemsg').textContent = `도형 ${score.length}개를 다시 그렸어요.`;
+      animate(score.map(f => f.id)); save(); render(); return true;
+    } catch (e) { $('codemsg').textContent = e.message; return false; }
+  }
+  addEventListener('paste', e => { const t = e.clipboardData?.getData('text/plain') || ''; if (V.looks(t)) { e.preventDefault(); if (!read(t)) { mode = 'code'; $('code').value = t; renderList(); tools(); } } });
+  $('code').oninput = () => { const t = $('code').value; if (!t.trim()) $('codemsg').textContent = ''; else if (V.looks(t)) $('codemsg').textContent = '아래 버튼을 누르면 그려요.'; };
+  $('bRead').onclick = () => read($('code').value);
+  $('bCode').onclick = async () => { try { await navigator.clipboard.writeText(V.encode(score, wall, name || (work.id === 'pasted' ? work.name : null))); flash($('bCode'), '복사했어요'); } catch (e) { flash($('bCode'), '복사하지 못했어요'); } };
+
+  // PNG: 정사각형 아래에 지시문을 함께 적는다
+  async function png() {
+    const W = 2400, sq = document.createElement('canvas'); sq.width = sq.height = W; paint(sq, score, { wall, text: writing });
+    const out = document.createElement('canvas'), g = out.getContext('2d'), size = 34, x = W * PAD, room = W - x * 2, font = `300 ${size}px "Gothic A1","Apple SD Gothic Neo",sans-serif`; g.font = font;
+    const rows = [];
+    for (const t of fullText().split('\n')) { const lead = t.match(/^ */)[0]; let r = lead + t.slice(lead.length).split(' ')[0]; for (const w of t.slice(lead.length).split(' ').slice(1)) { if (r && g.measureText(r + ' ' + w).width > room) { rows.push(r); r = w; } else r += (r ? ' ' : '') + w; } rows.push(r); }
+    out.width = W; out.height = Math.round(W + rows.length * size * 1.6 + 90); g.fillStyle = INK[wall].wall; g.fillRect(0, 0, W, out.height); g.drawImage(sq, 0, 0);
+    g.font = font; g.fillStyle = INK[wall].frame; rows.forEach((r, i) => g.fillText(r, x, W + 20 + i * size * 1.6)); draw();
+    return new Promise(r => out.toBlob(r, 'image/png'));
+  }
+  async function saver() {
+    const b = $('bSave'), name = () => `lewitt-${work.id}${steps ? '-variation' : ''}.png`;
+    if (window.claude?.use) {
+      const d = await window.claude.use('downloads'); if (!d) return;
+      b.onclick = async () => { try { await d.save({ filename: name(), data: await png() }); flash(b, '저장했어요'); } catch (e) { flash(b, '저장하지 않았어요'); } };
+    } else b.onclick = async () => { const a = el('a', { download: name(), href: URL.createObjectURL(await png()) }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+    b.hidden = false;
+  }
+
+  // ---------- 작품 줄 ----------
+  const strip = $('works'), px = 80 * Math.min(2, devicePixelRatio || 1);
+  [["Sol LeWitt's artworks", 0], ['함께 볼 만한 단순한 작품', 1]].forEach(([label, group]) => {
+    strip.append(el('p', { textContent: label }));
+    for (const w of X.WORKS.filter(q => q.group === group)) {
+      const c = el('canvas', { width: px, height: px }), bg = c.style; bg.background = INK[w.wall || 'white'].wall; paint(c, w.score, { wall: w.wall || 'white', plain: true });
+      const b = el('button', { className: 'work', onclick: () => { choose(w); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, c, w.name.replace('월 드로잉 ', '')); b.dataset.id = w.id; b.title = w.name; strip.append(b);
+    }
+  });
+
+  new ResizeObserver(draw).observe($('paper'));
+  render(); animate(score.map(f => f.id)); saver();
+  document.fonts?.load('300 16px "Gothic A1"', X.WORKS.flatMap(w => w.score.map(f => X.sentence(f, w.score))).join('')).then(draw, () => {});
+  document.fonts?.addEventListener?.('loadingdone', draw);
+}
+
+</script>
+</body></html>
